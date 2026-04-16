@@ -117,7 +117,7 @@ router.post('/site-login', (req, res) => {
 
 router.post('/site-codes', authMiddleware, (req, res) => {
   try {
-    const { code, name, username, password } = req.body;
+    const { code, name, username, password, subdomain: customSubdomain } = req.body;
 
     if (!code || !name || !username || !password) {
       return res.status(400).json({
@@ -128,8 +128,8 @@ router.post('/site-codes', authMiddleware, (req, res) => {
 
     const hashedPassword = bcrypt.hashSync(password, 10);
 
-    // Auto-generate subdomain from code (lowercase)
-    const subdomain = code.toLowerCase();
+    // Use provided subdomain or auto-generate from code (lowercase)
+    const subdomain = customSubdomain ? customSubdomain.toLowerCase() : code.toLowerCase();
 
     const stmt = db.prepare('INSERT INTO site_codes (code, name, username, password, subdomain) VALUES (?, ?, ?, ?, ?)');
     const result = stmt.run(code, name, username, hashedPassword, subdomain);
