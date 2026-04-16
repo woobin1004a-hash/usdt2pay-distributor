@@ -917,7 +917,113 @@
   .stats-grid.three-columns,
   .stats-grid.four-columns,
   .stats-grid.two-columns {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .admin-container {
+    padding: 1rem;
+  }
+
+  .admin-header {
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+
+  .admin-header h1 {
+    font-size: 1.1rem;
+  }
+
+  .header-left {
+    gap: 0.5rem;
+  }
+
+  .dashboard-header,
+  .site-admin-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+
+  .dashboard-header .header-right,
+  .site-admin-header .header-right {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .header-center-dashboard,
+  .header-center-site {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .table-container {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .data-table {
+    min-width: 600px;
+    font-size: 0.8rem;
+  }
+
+  .data-table th,
+  .data-table td {
+    padding: 0.6rem 0.5rem;
+    white-space: nowrap;
+  }
+
+  .actions {
+    flex-wrap: nowrap;
+    gap: 0.25rem;
+  }
+
+  .toggle-btn {
+    padding: 0.4rem 0.6rem;
+    font-size: 0.75rem;
+  }
+
+  .inline-form .form-row {
     grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+
+  .form-card {
+    padding: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .add-btn {
+    padding: 0.5rem 0.75rem;
+    font-size: 0.85rem;
+  }
+
+  .stat-card {
+    padding: 1rem;
+  }
+
+  .icon-buttons {
+    gap: 0.35rem;
+  }
+
+  .vertical-buttons {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .action-btn {
+    min-width: unset;
+    padding: 0.4rem 0.75rem;
+    font-size: 0.75rem;
+  }
+
+  .filter-section {
+    padding: 1rem;
+  }
+
+  .filter-grid {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
   }
 }
 
