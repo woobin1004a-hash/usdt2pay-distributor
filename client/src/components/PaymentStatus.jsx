@@ -21,7 +21,7 @@ export default function PaymentStatus({ sessionData, onReset, language = 'ko', t
   const fetchStatus = async () => {
     setLoading(true);
     try {
-      const response = await axios.get(`http://localhost:5001/api/external-payment/sessions/${sessionData.sessionId}`);
+      const response = await axios.get(`/api/external-payment/sessions/${sessionData.sessionId}`);
       if (response.data.success) {
         console.log('Session status:', response.data.data.status);
         setStatus(prev => ({
@@ -70,7 +70,7 @@ export default function PaymentStatus({ sessionData, onReset, language = 'ko', t
 
   const handleManualComplete = async () => {
     try {
-      await axios.post(`http://localhost:5001/api/external-payment/sessions/${sessionData.sessionId}/update-status`, {
+      await axios.post(`/api/external-payment/sessions/${sessionData.sessionId}/update-status`, {
         status: 'completed'
       });
       fetchStatus();
@@ -108,7 +108,7 @@ export default function PaymentStatus({ sessionData, onReset, language = 'ko', t
 
         {status.buyerId && (
           <div className="detail-row">
-            <span className="label">구매자ID:</span>
+            <span className="label">구매?�ID:</span>
             <span className="value">{status.buyerId}</span>
           </div>
         )}

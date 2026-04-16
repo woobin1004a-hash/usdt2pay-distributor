@@ -128,7 +128,7 @@ export default function PaymentForm({ onSessionCreated, language = 'ko', transla
 
     try {
       const requestUrl = '/api/external-payment/sessions';
-      console.log('최종 요청 URL:', requestUrl);
+      console.log('최종 ?�청 URL:', requestUrl);
 
       const requestData = {
         orderRef: formData.orderRef,
@@ -160,7 +160,7 @@ export default function PaymentForm({ onSessionCreated, language = 'ko', transla
       </div>
       {siteInfo && (
         <div className="site-name-display">
-          <span className="site-name-label">사이트:</span>
+          <span className="site-name-label">?�이??</span>
           <span className="site-name-value">{siteInfo.name}</span>
         </div>
       )}
@@ -226,11 +226,11 @@ export default function PaymentForm({ onSessionCreated, language = 'ko', transla
         </div>
 
         <div className="quick-amount-buttons">
-          <button type="button" onClick={() => handleQuickAmount(10000)}>+1만</button>
-          <button type="button" onClick={() => handleQuickAmount(50000)}>+5만</button>
-          <button type="button" onClick={() => handleQuickAmount(100000)}>+10만</button>
-          <button type="button" onClick={() => handleQuickAmount(500000)}>+50만</button>
-          <button type="button" onClick={() => handleQuickAmount(1000000)}>+100만</button>
+          <button type="button" onClick={() => handleQuickAmount(10000)}>+1�?/button>
+          <button type="button" onClick={() => handleQuickAmount(50000)}>+5�?/button>
+          <button type="button" onClick={() => handleQuickAmount(100000)}>+10�?/button>
+          <button type="button" onClick={() => handleQuickAmount(500000)}>+50�?/button>
+          <button type="button" onClick={() => handleQuickAmount(1000000)}>+100�?/button>
         </div>
 
 

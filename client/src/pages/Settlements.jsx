@@ -35,7 +35,7 @@ export default function Settlements() {
   const fetchSiteCodes = async () => {
     try {
       const token = localStorage.getItem('adminToken');
-      const response = await axios.get('http://localhost:5001/api/admin/site-codes', {
+      const response = await axios.get('/api/admin/site-codes', {
         headers: { Authorization: `Bearer ${token}` }
       });
 
@@ -54,7 +54,7 @@ export default function Settlements() {
       setLoading(true);
       const token = localStorage.getItem('adminToken');
 
-      let url = 'http://localhost:5001/api/admin/sessions/completed';
+      let url = '/api/admin/sessions/completed';
 
       if (filters.siteCode) {
         url += `?site_code=${filters.siteCode}`;
@@ -141,8 +141,8 @@ export default function Settlements() {
             <Wallet size={24} />
           </div>
           <div className="stat-content">
-            <h3>{t.admin.settlements.completedSessions || '완료된 세션'}</h3>
-            <p className="stat-value">{sessions.length}건</p>
+            <h3>{t.admin.settlements.completedSessions || '?�료???�션'}</h3>
+            <p className="stat-value">{sessions.length}�?/p>
           </div>
         </div>
         <div className="stat-card">
@@ -150,7 +150,7 @@ export default function Settlements() {
             <Calendar size={24} />
           </div>
           <div className="stat-content">
-            <h3>{t.admin.settlements.totalAmount || '총 금액'}</h3>
+            <h3>{t.admin.settlements.totalAmount || '�?금액'}</h3>
             <p className="stat-value">
               {sessions.reduce((sum, s) => sum + (s.fiat_amount || 0), 0).toLocaleString()} KRW
               <span className="usdt-secondary"> ({sessions.reduce((sum, s) => sum + s.amount, 0).toFixed(2)} USDT)</span>
@@ -162,7 +162,7 @@ export default function Settlements() {
       <div className="form-card">
         <div className="settlements-filter-grid">
           <div className="settlements-filter-group">
-            <label>{t.admin.settlements.siteCode || '사이트 코드'}</label>
+            <label>{t.admin.settlements.siteCode || '?�이??코드'}</label>
             <div className="settlements-select-wrapper">
               <select
                 name="siteCode"
@@ -170,7 +170,7 @@ export default function Settlements() {
                 onChange={handleFilterChange}
                 className="settlements-select"
               >
-                <option value="">{t.admin.settlements.all || '전체'}</option>
+                <option value="">{t.admin.settlements.all || '?�체'}</option>
                 {siteCodes.map(sc => (
                   <option key={sc.id} value={sc.code}>{sc.code} - {sc.name}</option>
                 ))}
@@ -179,7 +179,7 @@ export default function Settlements() {
           </div>
 
           <div className="settlements-filter-group date-full-width">
-            <label>{t.admin.settlements.dateRange || '기간 선택'}</label>
+            <label>{t.admin.settlements.dateRange || '기간 ?�택'}</label>
             <div className="settlements-date-range">
               <div className="settlements-date-input-wrapper">
                 <Calendar size={16} className="date-icon" />
@@ -208,11 +208,11 @@ export default function Settlements() {
           <div className="settlements-filter-actions">
             <button onClick={handleApplyFilters} className="settlements-filter-btn">
               <Filter size={16} />
-              {t.admin.settlements.apply || '적용'}
+              {t.admin.settlements.apply || '?�용'}
             </button>
             <button onClick={handleResetFilters} className="settlements-reset-btn">
               <RotateCcw size={16} />
-              {t.admin.settlements.reset || '초기화'}
+              {t.admin.settlements.reset || '초기??}
             </button>
           </div>
         </div>
@@ -222,7 +222,7 @@ export default function Settlements() {
         <table className="data-table">
           <thead>
             <tr>
-              <th>{t.admin.settlements.buyerId || '구매자 ID'}</th>
+              <th>{t.admin.settlements.buyerId || '구매??ID'}</th>
               <th>{t.admin.settlements.siteCode}</th>
               <th>{t.admin.settlements.orderRef}</th>
               <th>{t.admin.settlements.amount}</th>
@@ -247,7 +247,7 @@ export default function Settlements() {
 
         {sessions.length === 0 && (
           <div className="empty-state">
-            <p>{t.admin.settlements.empty || '완료된 세션이 없습니다'}</p>
+            <p>{t.admin.settlements.empty || '?�료???�션???�습?�다'}</p>
           </div>
         )}
       </div>

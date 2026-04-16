@@ -19,7 +19,7 @@ function PaymentPage() {
   const logoUrl = useMemo(() => `/logo_BLACK.jpg?v=${Date.now()}`, [])
 
   useEffect(() => {
-    document.title = 'XTraders 결제 세션 생성';
+    document.title = 'XTraders 결제 ?�션 ?�성';
   }, []);
 
   const handleSessionCreated = (data) => {

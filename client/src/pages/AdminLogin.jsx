@@ -15,7 +15,7 @@ export default function AdminLogin() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    document.title = 'XTraders 어드민 로그인';
+    document.title = 'XTraders ?�드�?로그??;
   }, []);
 
   const handleChange = (e) => {
@@ -33,7 +33,7 @@ export default function AdminLogin() {
 
     try {
       // Try admin login first
-      let response = await axios.post('http://localhost:5001/api/admin/login', formData);
+      let response = await axios.post('/api/admin/login', formData);
 
       if (response.data.success) {
         localStorage.setItem('adminToken', response.data.data.token);
@@ -54,7 +54,7 @@ export default function AdminLogin() {
     } catch (err) {
       // If admin login fails, try site login
       try {
-        const siteResponse = await axios.post('http://localhost:5001/api/admin/site-login', formData);
+        const siteResponse = await axios.post('/api/admin/site-login', formData);
 
         if (siteResponse.data.success) {
           localStorage.setItem('adminToken', siteResponse.data.data.token);
@@ -98,7 +98,7 @@ export default function AdminLogin() {
               name="username"
               value={formData.username}
               onChange={handleChange}
-              placeholder="관리자 아이디를 입력하세요"
+              placeholder="관리자 ?�이?��? ?�력?�세??
               required
               autoFocus
               className="login-input"
@@ -116,7 +116,7 @@ export default function AdminLogin() {
               name="password"
               value={formData.password}
               onChange={handleChange}
-              placeholder="비밀번호를 입력하세요"
+              placeholder="비�?번호�??�력?�세??
               required
               className="login-input"
             />

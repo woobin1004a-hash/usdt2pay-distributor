@@ -15,7 +15,7 @@ export default function SiteCodes() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    document.title = 'XTraders 사이트 코드 관리';
+    document.title = 'XTraders ?�이??코드 관�?;
   }, []);
 
   useEffect(() => {
@@ -25,7 +25,7 @@ export default function SiteCodes() {
   const fetchSiteCodes = async () => {
     try {
       const token = localStorage.getItem('adminToken');
-      const response = await axios.get('http://localhost:5001/api/admin/site-codes', {
+      const response = await axios.get('/api/admin/site-codes', {
         headers: {
           Authorization: `Bearer ${token}`
         }
@@ -47,7 +47,7 @@ export default function SiteCodes() {
     e.preventDefault();
     try {
       const token = localStorage.getItem('adminToken');
-      const response = await axios.post('http://localhost:5001/api/admin/site-codes', {
+      const response = await axios.post('/api/admin/site-codes', {
         code: formData.code,
         name: formData.name,
         username: formData.username,
@@ -74,7 +74,7 @@ export default function SiteCodes() {
     e.preventDefault();
     try {
       const token = localStorage.getItem('adminToken');
-      const response = await axios.put(`http://localhost:5001/api/admin/site-codes/${editId}`, {
+      const response = await axios.put(`/api/admin/site-codes/${editId}`, {
         name: formData.name,
         username: formData.username,
         password: formData.password
@@ -116,7 +116,7 @@ export default function SiteCodes() {
 
     try {
       const token = localStorage.getItem('adminToken');
-      await axios.delete(`http://localhost:5001/api/admin/site-codes/${id}`, {
+      await axios.delete(`/api/admin/site-codes/${id}`, {
         headers: {
           Authorization: `Bearer ${token}`
         }
@@ -133,7 +133,7 @@ export default function SiteCodes() {
 
     try {
       const token = localStorage.getItem('adminToken');
-      await axios.put(`http://localhost:5001/api/admin/site-codes/${id}`, 
+      await axios.put(`/api/admin/site-codes/${id}`, 
         { status: newStatus },
         {
           headers: {
@@ -170,7 +170,7 @@ export default function SiteCodes() {
 
       {showForm && (
         <div className="form-card">
-          <h3>{editMode ? '사이트 코드 수정' : t.admin.siteCodes.create}</h3>
+          <h3>{editMode ? '?�이??코드 ?�정' : t.admin.siteCodes.create}</h3>
           <form onSubmit={editMode ? handleUpdate : handleCreate} className="inline-form">
             {/* Row 1: Code, Name, Submit Button */}
             <div className="form-row">
@@ -199,21 +199,21 @@ export default function SiteCodes() {
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                 required
               />
-              <button type="submit" className="submit-button">{editMode ? '수정' : t.admin.siteCodes.createBtn}</button>
+              <button type="submit" className="submit-button">{editMode ? '?�정' : t.admin.siteCodes.createBtn}</button>
             </div>
 
             {/* Row 2: Username, Password, Cancel Button */}
             <div className="form-row">
               <input
                 type="text"
-                placeholder="사용자 아이디"
+                placeholder="?�용???�이??
                 value={formData.username}
                 onChange={(e) => setFormData({ ...formData, username: e.target.value })}
                 required
               />
               <input
                 type="password"
-                placeholder={editMode ? '새 비밀번호 (비워두면 변경 안함)' : '비밀번호'}
+                placeholder={editMode ? '??비�?번호 (비워?�면 변�??�함)' : '비�?번호'}
                 value={formData.password}
                 onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                 required={!editMode}
@@ -233,7 +233,7 @@ export default function SiteCodes() {
               <div className="form-row subdomain-row">
                 <input
                   type="text"
-                  placeholder="서브도메인 (자동 생성됨: 코드 소문자)"
+                  placeholder="?�브?�메??(?�동 ?�성?? 코드 ?�문??"
                   value={formData.subdomain}
                   onChange={(e) => setFormData({ ...formData, subdomain: e.target.value })}
                 />
@@ -249,7 +249,7 @@ export default function SiteCodes() {
             <tr>
               <th>{t.admin.siteCodes.code}</th>
               <th>{t.admin.siteCodes.name}</th>
-              <th>서브도메인</th>
+              <th>?�브?�메??/th>
               <th>{t.admin.siteCodes.status}</th>
               <th>{t.admin.siteCodes.createdAt}</th>
               <th>{t.admin.siteCodes.actions}</th>
@@ -273,7 +273,7 @@ export default function SiteCodes() {
                     className="toggle-btn"
                     style={{ backgroundColor: '#3b82f6', color: 'white' }}
                   >
-                    수정
+                    ?�정
                   </button>
                   <button
                     onClick={() => handleToggleStatus(siteCode.id, siteCode.status)}

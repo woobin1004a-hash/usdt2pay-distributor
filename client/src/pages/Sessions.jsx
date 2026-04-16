@@ -39,7 +39,7 @@ export default function Sessions() {
   const fetchSiteCodes = async () => {
     try {
       const token = localStorage.getItem('adminToken');
-      const response = await axios.get('http://localhost:5001/api/admin/site-codes', {
+      const response = await axios.get('/api/admin/site-codes', {
         headers: {
           Authorization: `Bearer ${token}`
         }
@@ -61,7 +61,7 @@ export default function Sessions() {
       if (filters.site_code) params.append('site_code', filters.site_code);
       if (filters.status) params.append('status', filters.status);
 
-      const response = await axios.get(`http://localhost:5001/api/admin/sessions?${params}`, {
+      const response = await axios.get(`/api/admin/sessions?${params}`, {
         headers: {
           Authorization: `Bearer ${token}`
         }
@@ -101,20 +101,20 @@ export default function Sessions() {
   };
 
   const handleDelete = async (sessionId) => {
-    if (!confirm('이 세션을 삭제하시겠습니까?')) {
+    if (!confirm('???�션????��?�시겠습?�까?')) {
       return;
     }
 
     try {
       const token = localStorage.getItem('adminToken');
-      await axios.delete(`http://localhost:5001/api/external-payment/sessions/${sessionId}`, {
+      await axios.delete(`/api/external-payment/sessions/${sessionId}`, {
         headers: {
           Authorization: `Bearer ${token}`
         }
       });
       fetchSessions();
     } catch (error) {
-      alert('세션 삭제 실패');
+      alert('?�션 ??�� ?�패');
     }
   };
 
@@ -180,13 +180,13 @@ export default function Sessions() {
         <table className="data-table">
           <thead>
             <tr>
-              <th>{t.admin.sessions.buyerId || '구매자 ID'}</th>
+              <th>{t.admin.sessions.buyerId || '구매??ID'}</th>
               <th>{t.admin.sessions.siteCode}</th>
               <th>{t.admin.sessions.orderRef}</th>
               <th>{t.admin.sessions.amount}</th>
               <th>{t.admin.sessions.status}</th>
               <th>{t.admin.sessions.createdAt}</th>
-              <th>작업</th>
+              <th>?�업</th>
             </tr>
           </thead>
           <tbody>
@@ -210,7 +210,7 @@ export default function Sessions() {
                     onClick={() => handleDelete(session.session_id)}
                     className="delete-btn"
                   >
-                    삭제
+                    ??��
                   </button>
                 </td>
               </tr>

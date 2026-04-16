@@ -17,7 +17,7 @@ export default function AdminDashboard() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    document.title = 'XTraders 어드민 대시보드';
+    document.title = 'XTraders ?�드�??�?�보??;
   }, []);
 
   useEffect(() => {
@@ -30,7 +30,7 @@ export default function AdminDashboard() {
       const interval = setInterval(() => {
         fetchStats();
         fetchSiteStats();
-      }, 5000); // 5초마다 새로고침
+      }, 5000); // 5초마???�로고침
 
       return () => clearInterval(interval);
     }
@@ -39,7 +39,7 @@ export default function AdminDashboard() {
   const fetchStats = async () => {
     try {
       const token = localStorage.getItem('adminToken');
-      const response = await axios.get('http://localhost:5001/api/admin/stats', {
+      const response = await axios.get('/api/admin/stats', {
         headers: {
           Authorization: `Bearer ${token}`
         }
@@ -62,7 +62,7 @@ export default function AdminDashboard() {
       const token = localStorage.getItem('adminToken');
       
       // Get site-wise stats
-      const siteResponse = await axios.get('http://localhost:5001/api/admin/stats/site-wise', {
+      const siteResponse = await axios.get('/api/admin/stats/site-wise', {
         headers: { Authorization: `Bearer ${token}` }
       });
 
@@ -74,7 +74,7 @@ export default function AdminDashboard() {
         setTotalStats(siteResponse.data.data.total || { krw: 0, usdt: 0 });
         
         // Get all sites and merge with stats
-        const allSitesResponse = await axios.get('http://localhost:5001/api/admin/site-codes', {
+        const allSitesResponse = await axios.get('/api/admin/site-codes', {
           headers: { Authorization: `Bearer ${token}` }
         });
         
@@ -113,7 +113,7 @@ export default function AdminDashboard() {
     <div className="admin-container">
       <div className="admin-header dashboard-header">
         <div className="header-left">
-          {/* 빈 공간 */}
+          {/* �?공간 */}
         </div>
         <div className="header-center-dashboard">
           <div className="dashboard-title-wrapper">
@@ -124,23 +124,23 @@ export default function AdminDashboard() {
           </div>
         </div>
         <div className="header-right icon-buttons">
-          <button onClick={toggleLanguage} className="icon-btn" title={language === 'ko' ? 'English' : '한국어'}>
+          <button onClick={toggleLanguage} className="icon-btn" title={language === 'ko' ? 'English' : '?�국??}>
             <span className="lang-icon">{language === 'ko' ? 'EN' : 'KO'}</span>
           </button>
           <button
             onClick={() => setAutoRefresh(!autoRefresh)}
             className={`icon-btn ${autoRefresh ? 'active' : ''}`}
-            title="자동 새로고침"
+            title="?�동 ?�로고침"
           >
             <RefreshCw size={18} className={autoRefresh ? 'spinning' : ''} />
           </button>
-          <button onClick={handleLogout} className="icon-btn logout" title="로그아웃">
+          <button onClick={handleLogout} className="icon-btn logout" title="로그?�웃">
             <LogOut size={18} />
           </button>
         </div>
       </div>
 
-      {/* 1. 네비게이션 탭 */}
+      {/* 1. ?�비게이????*/}
       <div className="admin-nav">
         <Link to="/admin/site-codes" className="nav-card">
           <div className="nav-icon-wrapper">
@@ -173,7 +173,7 @@ export default function AdminDashboard() {
         </Link>
       </div>
 
-      {/* 2. 세션 통계 (3개) */}
+      {/* 2. ?�션 ?�계 (3�? */}
       <div className="stats-grid three-columns">
         <div className="stat-card">
           <div className="stat-icon settlement-icon">
@@ -206,14 +206,14 @@ export default function AdminDashboard() {
         </div>
       </div>
 
-      {/* 3. 금액 통계 (2개) */}
+      {/* 3. 금액 ?�계 (2�? */}
       <div className="stats-grid two-columns large">
         <div className="stat-card highlight">
           <div className="stat-icon settlement-icon-green">
             <Calendar size={24} />
           </div>
           <div className="stat-content">
-            <h3>금일 총금액</h3>
+            <h3>금일 총금??/h3>
             <p className="stat-value">{dailyStats.krw?.toLocaleString() || 0} KRW</p>
             <p className="stat-sub-value">{dailyStats.usdt?.toFixed(2) || 0} USDT</p>
           </div>
@@ -224,17 +224,17 @@ export default function AdminDashboard() {
             <TrendingUp size={24} />
           </div>
           <div className="stat-content">
-            <h3>월 총금액</h3>
+            <h3>??총금??/h3>
             <p className="stat-value">{monthlyStats.krw?.toLocaleString() || 0} KRW</p>
             <p className="stat-sub-value">{monthlyStats.usdt?.toFixed(2) || 0} USDT</p>
           </div>
         </div>
       </div>
 
-      {/* 4. 사이트별 정산 현황 (모든 사이트) */}
+      {/* 4. ?�이?�별 ?�산 ?�황 (모든 ?�이?? */}
       <div className="site-stats-section">
         <div className="section-header">
-          <h2>사이트별 총 정산 금액</h2>
+          <h2>?�이?�별 �??�산 금액</h2>
         </div>
         <div className="site-stats-grid">
           {allSites.length > 0 ? (
@@ -248,13 +248,13 @@ export default function AdminDashboard() {
                   <p className="site-code-small">{site.site_code}</p>
                   <p className="site-amount-krw">{site.total_krw?.toLocaleString() || 0} KRW</p>
                   <p className="site-amount-usdt">{site.total_usdt?.toFixed(2) || 0} USDT</p>
-                  <p className="site-count">완료 {site.completed_count || 0}건</p>
+                  <p className="site-count">?�료 {site.completed_count || 0}�?/p>
                 </div>
               </div>
             ))
           ) : (
             <div className="no-data">
-              <p>등록된 사이트가 없습니다</p>
+              <p>?�록???�이?��? ?�습?�다</p>
             </div>
           )}
         </div>

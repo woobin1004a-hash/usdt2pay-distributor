@@ -32,7 +32,7 @@ export function LanguageToggle() {
 
   return (
     <button className="language-toggle-admin" onClick={toggleLanguage}>
-      {language === 'ko' ? '한국어' : 'EN'}
+      {language === 'ko' ? '?�국?? : 'EN'}
     </button>
   );
 }

@@ -670,5 +670,37 @@
       "2026-04-16T13:08:56.556Z"
     ],
     "table": "payment_sessions"
+  },
+  {
+    "timestamp": "2026-04-16T13:13:56.564Z",
+    "sql": "DELETE FROM payment_sessions WHERE expires_at < ? AND status != 'completed'",
+    "args": [
+      "2026-04-16T13:13:56.564Z"
+    ],
+    "table": "payment_sessions"
+  },
+  {
+    "timestamp": "2026-04-16T13:18:56.568Z",
+    "sql": "DELETE FROM payment_sessions WHERE expires_at < ? AND status != 'completed'",
+    "args": [
+      "2026-04-16T13:18:56.568Z"
+    ],
+    "table": "payment_sessions"
+  },
+  {
+    "timestamp": "2026-04-16T13:23:56.575Z",
+    "sql": "DELETE FROM payment_sessions WHERE expires_at < ? AND status != 'completed'",
+    "args": [
+      "2026-04-16T13:23:56.575Z"
+    ],
+    "table": "payment_sessions"
+  },
+  {
+    "timestamp": "2026-04-16T13:28:56.576Z",
+    "sql": "DELETE FROM payment_sessions WHERE expires_at < ? AND status != 'completed'",
+    "args": [
+      "2026-04-16T13:28:56.576Z"
+    ],
+    "table": "payment_sessions"
   }
 ]

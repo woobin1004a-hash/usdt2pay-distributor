@@ -32,7 +32,7 @@ export default function SiteDashboard() {
   const fetchData = async () => {
     try {
       const token = localStorage.getItem('adminToken');
-      const response = await axios.get('http://localhost:5001/api/admin/site/sessions', {
+      const response = await axios.get('/api/admin/site/sessions', {
         headers: {
           Authorization: `Bearer ${token}`
         }
@@ -98,7 +98,7 @@ export default function SiteDashboard() {
     <div className="admin-container">
       <div className="admin-header dashboard-header">
         <div className="header-left">
-          {/* 비어있음 */}
+          {/* 비어?�음 */}
         </div>
         <div className="header-center-dashboard">
           <div className="site-title-center">
@@ -107,31 +107,31 @@ export default function SiteDashboard() {
           </div>
         </div>
         <div className="header-right icon-buttons">
-          <button onClick={toggleLanguage} className="icon-btn" title={language === 'ko' ? 'English' : '한국어'}>
+          <button onClick={toggleLanguage} className="icon-btn" title={language === 'ko' ? 'English' : '?�국??}>
             <span className="lang-icon">{language === 'ko' ? 'EN' : 'KO'}</span>
           </button>
           <button
             onClick={() => setAutoRefresh(!autoRefresh)}
             className={`icon-btn ${autoRefresh ? 'active' : ''}`}
-            title="자동 새로고침"
+            title="?�동 ?�로고침"
           >
             <RefreshCw size={18} className={autoRefresh ? 'spinning' : ''} />
           </button>
-          <button onClick={handleLogout} className="icon-btn logout" title="로그아웃">
+          <button onClick={handleLogout} className="icon-btn logout" title="로그?�웃">
             <LogOut size={18} />
           </button>
         </div>
       </div>
 
-      {/* 금일 세션 / 금일 총금액 */}
+      {/* 금일 ?�션 / 금일 총금??*/}
       <div className="stats-grid">
         <div className="stat-card">
           <div className="stat-icon settlement-icon-green">
             <Calendar size={24} />
           </div>
           <div className="stat-content">
-            <h3>금일 세션</h3>
-            <p className="stat-value">{sessions.filter(s => new Date(s.created_at).toDateString() === new Date().toDateString()).length}건</p>
+            <h3>금일 ?�션</h3>
+            <p className="stat-value">{sessions.filter(s => new Date(s.created_at).toDateString() === new Date().toDateString()).length}�?/p>
           </div>
         </div>
         <div className="stat-card">
@@ -139,7 +139,7 @@ export default function SiteDashboard() {
             <Wallet size={24} />
           </div>
           <div className="stat-content">
-            <h3>금일 총금액</h3>
+            <h3>금일 총금??/h3>
             <p className="stat-value">
               {sessions.filter(s => new Date(s.created_at).toDateString() === new Date().toDateString()).reduce((sum, s) => sum + (s.fiat_amount || 0), 0).toLocaleString()} KRW
               <span className="usdt-secondary"> ({sessions.filter(s => new Date(s.created_at).toDateString() === new Date().toDateString()).reduce((sum, s) => sum + s.amount, 0).toFixed(2)} USDT)</span>
@@ -148,15 +148,15 @@ export default function SiteDashboard() {
         </div>
       </div>
 
-      {/* 월 총 세션 / 월 총금액 */}
+      {/* ??�??�션 / ??총금??*/}
       <div className="stats-grid">
         <div className="stat-card">
           <div className="stat-icon settlement-icon-purple">
             <BarChart3 size={24} />
           </div>
           <div className="stat-content">
-            <h3>월 총 세션</h3>
-            <p className="stat-value">{sessions.filter(s => new Date(s.created_at).getMonth() === new Date().getMonth()).length}건</p>
+            <h3>??�??�션</h3>
+            <p className="stat-value">{sessions.filter(s => new Date(s.created_at).getMonth() === new Date().getMonth()).length}�?/p>
           </div>
         </div>
         <div className="stat-card">
@@ -164,7 +164,7 @@ export default function SiteDashboard() {
             <Wallet size={24} />
           </div>
           <div className="stat-content">
-            <h3>월 총금액</h3>
+            <h3>??총금??/h3>
             <p className="stat-value">
               {sessions.filter(s => new Date(s.created_at).getMonth() === new Date().getMonth()).reduce((sum, s) => sum + (s.fiat_amount || 0), 0).toLocaleString()} KRW
               <span className="usdt-secondary"> ({sessions.filter(s => new Date(s.created_at).getMonth() === new Date().getMonth()).reduce((sum, s) => sum + s.amount, 0).toFixed(2)} USDT)</span>
@@ -176,7 +176,7 @@ export default function SiteDashboard() {
       <div className="form-card">
         <div className="settlements-filter-grid">
           <div className="settlements-filter-group date-full-width">
-            <label>기간 선택</label>
+            <label>기간 ?�택</label>
             <div className="settlements-date-range">
               <div className="settlements-date-input-wrapper">
                 <Calendar size={16} className="date-icon" />
@@ -186,7 +186,7 @@ export default function SiteDashboard() {
                   value={filters.startDate}
                   onChange={handleFilterChange}
                   className="settlements-date-input"
-                  placeholder="시작일"
+                  placeholder="?�작??
                 />
               </div>
               <span className="settlements-date-separator">~</span>
@@ -198,7 +198,7 @@ export default function SiteDashboard() {
                   value={filters.endDate}
                   onChange={handleFilterChange}
                   className="settlements-date-input"
-                  placeholder="종료일"
+                  placeholder="종료??
                 />
               </div>
             </div>
@@ -207,12 +207,11 @@ export default function SiteDashboard() {
           <div className="settlements-filter-actions">
             <button onClick={handleApplyFilters} className="settlements-filter-btn">
               <Filter size={16} />
-              적용
+              ?�용
             </button>
             <button onClick={handleResetFilters} className="settlements-reset-btn">
               <RotateCcw size={16} />
-              초기화
-            </button>
+              초기??            </button>
           </div>
         </div>
       </div>
@@ -221,11 +220,11 @@ export default function SiteDashboard() {
         <table className="data-table">
           <thead>
             <tr>
-              <th>구매자 ID</th>
+              <th>구매??ID</th>
               <th>주문 번호</th>
               <th>금액</th>
-              <th>상태</th>
-              <th>생성일</th>
+              <th>?�태</th>
+              <th>?�성??/th>
             </tr>
           </thead>
           <tbody>
@@ -250,7 +249,7 @@ export default function SiteDashboard() {
 
         {sessions.length === 0 && (
           <div className="empty-state">
-            <p>세션 없음</p>
+            <p>?�션 ?�음</p>
           </div>
         )}
       </div>
