@@ -222,6 +222,12 @@ export default function AdminLogin() {
 
               placeholder="" />
 
+          </div>
+
+          {error && (
+
+            <div className="error-message">
+
               <span className="error-icon">!</span>
 
               {error}

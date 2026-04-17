@@ -426,7 +426,7 @@ export default function Settlements() {
 
               <RotateCcw size={16} />
 
-              {t.admin.settlements.reset || 'ì´ê¸°??}
+              {t.admin.settlements.reset || 'Reset'}
 
             </button>
 

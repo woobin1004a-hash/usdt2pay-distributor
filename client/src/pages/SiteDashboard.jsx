@@ -376,6 +376,12 @@ export default function SiteDashboard() {
 
                   placeholder="" />
 
+              </div>
+
+              <span className="date-separator">~</span>
+
+              <div className="settlements-date-input-wrapper">
+
                 <Calendar size={16} className="date-icon" />
 
                 <input
@@ -392,17 +398,25 @@ export default function SiteDashboard() {
 
                   placeholder="" />
 
-              <Filter size={16} />
+              </div>
 
-              ?�용
+              <button onClick={handleApplyFilters} className="settlements-apply-btn">
 
-            </button>
+                <Filter size={16} />
+
+                Apply
+
+              </button>
+
+            </div>
 
             <button onClick={handleResetFilters} className="settlements-reset-btn">
 
               <RotateCcw size={16} />
 
-              초기??            </button>
+              초기화
+
+            </button>
 
           </div>
 
