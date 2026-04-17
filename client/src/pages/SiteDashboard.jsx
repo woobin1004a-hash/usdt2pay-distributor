@@ -432,47 +432,49 @@ export default function SiteDashboard() {
 
 
 
-      {/* 지갑 주소 관리 */}
+      {/* 지갑 주소 관리 - 테마 카드 */}
 
-      <div className="form-card">
+      <div className="admin-card">
 
-        <div className="wallet-section">
+        <div className="admin-card-header">
 
-          <div className="wallet-section-header">
+          <Wallet size={18} />
 
-            <h3><Wallet size={16} /> 수신 지갑 주소</h3>
+          <span>수신 지갑 주소</span>
 
-            {walletMessage && (
+          {walletMessage && (
 
-              <span className={`wallet-msg ${walletMessage.includes('실패') ? 'error' : 'success'}`}>
+            <span className={`wallet-toast ${walletMessage.includes('실패') ? 'error' : 'success'}`}>
 
-                {walletMessage}
+              {walletMessage}
 
-              </span>
+            </span>
 
-            )}
+          )}
 
-          </div>
+        </div>
 
-          {editingWallet ? (
+        {editingWallet ? (
 
-            <div className="wallet-edit-row">
+          <div className="wallet-edit-box">
 
-              <input
+            <input
 
-                type="text"
+              type="text"
 
-                value={newWalletAddress}
+              value={newWalletAddress}
 
-                onChange={e => setNewWalletAddress(e.target.value)}
+              onChange={e => setNewWalletAddress(e.target.value)}
 
-                className="wallet-input"
+              className="wallet-dark-input"
 
-                placeholder="TRC20 USDT 지갑 주소"
+              placeholder="TRC20 USDT 지갑 주소 입력"
 
-                autoFocus
+              autoFocus
 
-              />
+            />
+
+            <div className="wallet-actions">
 
               <button
 
@@ -480,7 +482,7 @@ export default function SiteDashboard() {
 
                 disabled={walletSaving}
 
-                className="wallet-save-btn"
+                className="btn-primary"
 
               >
 
@@ -494,7 +496,7 @@ export default function SiteDashboard() {
 
                 onClick={() => setEditingWallet(false)}
 
-                className="wallet-cancel-btn"
+                className="btn-secondary"
 
               >
 
@@ -504,110 +506,112 @@ export default function SiteDashboard() {
 
             </div>
 
-          ) : (
+          </div>
 
-            <div className="wallet-display-row">
+        ) : (
 
-              <code className="wallet-address-display">
+          <div className="wallet-display-box">
 
-                {siteProfile?.wallet_address || '지갑 주소 미설정'}
+            <code className="wallet-code">
 
-              </code>
+              {siteProfile?.wallet_address || '지갑 주소가 설정되지 않았습니다'}
 
-              <button
+            </code>
 
-                onClick={() => {
+            <button
 
-                  setNewWalletAddress(siteProfile?.wallet_address || '');
+              onClick={() => {
 
-                  setEditingWallet(true);
+                setNewWalletAddress(siteProfile?.wallet_address || '');
 
-                }}
+                setEditingWallet(true);
 
-                className="wallet-edit-btn"
+              }}
 
-              >
+              className="btn-edit"
 
-                <Pencil size={15} /> 수정
+            >
 
-              </button>
+              <Pencil size={15} /> 수정
 
-            </div>
+            </button>
 
-          )}
+          </div>
 
-        </div>
+        )}
 
       </div>
 
 
 
-      <div className="form-card">
+      {/* 필터 카드 - 테마 스타일 */}
 
-        <div className="settlements-filter-grid">
+      <div className="admin-card">
 
-          <div className="settlements-filter-group date-full-width">
+        <div className="filter-header">
 
-            <label>기간 선택</label>
+          <Calendar size={18} />
 
-            <div className="settlements-date-range">
+          <span>기간 선택</span>
 
-              <div className="settlements-date-input-wrapper">
+        </div>
 
-                <Calendar size={16} className="date-icon" />
+        <div className="filter-row">
 
-                <input
+          <div className="date-range-box">
 
-                  type="date"
+            <div className="date-input-dark">
 
-                  name="startDate"
+              <Calendar size={16} className="input-icon" />
 
-                  value={filters.startDate}
+              <input
 
-                  onChange={handleFilterChange}
+                type="date"
 
-                  className="settlements-date-input"
+                name="startDate"
 
-                  placeholder="" />
+                value={filters.startDate}
 
-              </div>
+                onChange={handleFilterChange}
 
-              <span className="date-separator">~</span>
-
-              <div className="settlements-date-input-wrapper">
-
-                <Calendar size={16} className="date-icon" />
-
-                <input
-
-                  type="date"
-
-                  name="endDate"
-
-                  value={filters.endDate}
-
-                  onChange={handleFilterChange}
-
-                  className="settlements-date-input"
-
-                  placeholder="" />
-
-              </div>
-
-              <button onClick={handleApplyFilters} className="settlements-filter-btn">
-
-                <Filter size={16} />
-
-                적용
-
-              </button>
+                placeholder="시작일" />
 
             </div>
 
-            <button onClick={handleResetFilters} className="settlements-reset-btn">
+            <span className="date-tilde">~</span>
+
+            <div className="date-input-dark">
+
+              <Calendar size={16} className="input-icon" />
+
+              <input
+
+                type="date"
+
+                name="endDate"
+
+                value={filters.endDate}
+
+                onChange={handleFilterChange}
+
+                placeholder="종료일" />
+
+            </div>
+
+          </div>
+
+          <div className="filter-btn-group">
+
+            <button onClick={handleApplyFilters} className="btn-filter-apply">
+
+              <Filter size={16} />
+              적용
+
+            </button>
+
+            <button onClick={handleResetFilters} className="btn-filter-reset">
 
               <RotateCcw size={16} />
-
               초기화
 
             </button>
