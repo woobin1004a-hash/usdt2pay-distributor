@@ -348,7 +348,7 @@ export default function SiteDashboard() {
 
             <h3>금일 세션</h3>
 
-            <p className="stat-value">{sessions.filter(s => new Date(s.created_at).toDateString() === new Date().toDateString()).length}건</p>
+            <p className="stat-value">{sessions.filter(s => s.status === 'completed' && new Date(s.created_at).toDateString() === new Date().toDateString()).length}건</p>
 
           </div>
 
@@ -368,9 +368,9 @@ export default function SiteDashboard() {
 
             <p className="stat-value">
 
-              {sessions.filter(s => new Date(s.created_at).toDateString() === new Date().toDateString()).reduce((sum, s) => sum + (s.fiat_amount || 0), 0).toLocaleString()} KRW
+              {sessions.filter(s => s.status === 'completed' && new Date(s.created_at).toDateString() === new Date().toDateString()).reduce((sum, s) => sum + (s.fiat_amount || 0), 0).toLocaleString()} KRW
 
-              <span className="usdt-secondary"> ({sessions.filter(s => new Date(s.created_at).toDateString() === new Date().toDateString()).reduce((sum, s) => sum + s.amount, 0).toFixed(2)} USDT)</span>
+              <span className="usdt-secondary"> ({sessions.filter(s => s.status === 'completed' && new Date(s.created_at).toDateString() === new Date().toDateString()).reduce((sum, s) => sum + s.amount, 0).toFixed(2)} USDT)</span>
 
             </p>
 
@@ -398,7 +398,7 @@ export default function SiteDashboard() {
 
             <h3>이달 세션</h3>
 
-            <p className="stat-value">{sessions.filter(s => new Date(s.created_at).getMonth() === new Date().getMonth()).length}건</p>
+            <p className="stat-value">{sessions.filter(s => s.status === 'completed' && new Date(s.created_at).getMonth() === new Date().getMonth()).length}건</p>
 
           </div>
 
@@ -418,9 +418,9 @@ export default function SiteDashboard() {
 
             <p className="stat-value">
 
-              {sessions.filter(s => new Date(s.created_at).getMonth() === new Date().getMonth()).reduce((sum, s) => sum + (s.fiat_amount || 0), 0).toLocaleString()} KRW
+              {sessions.filter(s => s.status === 'completed' && new Date(s.created_at).getMonth() === new Date().getMonth()).reduce((sum, s) => sum + (s.fiat_amount || 0), 0).toLocaleString()} KRW
 
-              <span className="usdt-secondary"> ({sessions.filter(s => new Date(s.created_at).getMonth() === new Date().getMonth()).reduce((sum, s) => sum + s.amount, 0).toFixed(2)} USDT)</span>
+              <span className="usdt-secondary"> ({sessions.filter(s => s.status === 'completed' && new Date(s.created_at).getMonth() === new Date().getMonth()).reduce((sum, s) => sum + s.amount, 0).toFixed(2)} USDT)</span>
 
             </p>
 
