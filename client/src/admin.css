@@ -680,12 +680,14 @@
   background: rgba(0, 0, 0, 0.3);
   border: 1px solid rgba(102, 126, 234, 0.2);
   border-radius: 12px;
-  overflow: hidden;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
 }
 
 .data-table {
   width: 100%;
+  min-width: 900px;
   border-collapse: separate;
   border-spacing: 0;
   font-size: 0.95rem;
@@ -699,6 +701,7 @@
   padding: 1rem 1.25rem;
   text-align: center;
   font-weight: 600;
+  white-space: nowrap;
   color: rgba(255, 255, 255, 0.95);
   border-bottom: 2px solid rgba(102, 126, 234, 0.3);
   font-size: 0.9rem;
@@ -721,6 +724,7 @@
   border-bottom: 1px solid rgba(102, 126, 234, 0.1);
   vertical-align: middle;
   text-align: center;
+  white-space: nowrap;
 }
 
 .data-table td:first-child {
