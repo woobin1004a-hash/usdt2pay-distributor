@@ -146,7 +146,7 @@ app.post('/api/external-payment/sessions', async (req, res) => {
     }
 
     const networkSetting = db.prepare("SELECT value FROM settings WHERE key = 'preferred_network'").get();
-    const resolvedNetwork = preferredNetwork || networkSetting?.value || 'TRON';
+    const resolvedNetwork = networkSetting?.value || 'TRON';
     const resolvedWallet = resolvedNetwork === 'BSC'
       ? (destinationWalletAddress || siteCodeData.evm_wallet_address || DESTINATION_WALLET)
       : (destinationWalletAddress || siteCodeData.wallet_address || DESTINATION_WALLET);
