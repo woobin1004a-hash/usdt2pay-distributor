@@ -228,7 +228,7 @@ export default function SiteDashboard() {
 
             className={`icon-btn ${autoRefresh ? 'active' : ''}`}
 
-            title="?�동 ?�로고침"
+            title="자동 새로고침"
 
           >
 
@@ -236,7 +236,7 @@ export default function SiteDashboard() {
 
           </button>
 
-          <button onClick={handleLogout} className="icon-btn logout" title="로그?�웃">
+          <button onClick={handleLogout} className="icon-btn logout" title="로그아웃">
 
             <LogOut size={18} />
 
@@ -264,7 +264,7 @@ export default function SiteDashboard() {
 
             <h3>금일 세션</h3>
 
-            <p className="stat-value">{sessions.filter(s => new Date(s.created_at).toDateString() === new Date().toDateString()).length}�?</p>
+            <p className="stat-value">{sessions.filter(s => new Date(s.created_at).toDateString() === new Date().toDateString()).length}건</p>
 
           </div>
 
@@ -314,7 +314,7 @@ export default function SiteDashboard() {
 
             <h3>이달 세션</h3>
 
-            <p className="stat-value">{sessions.filter(s => new Date(s.created_at).getMonth() === new Date().getMonth()).length}�?</p>
+            <p className="stat-value">{sessions.filter(s => new Date(s.created_at).getMonth() === new Date().getMonth()).length}건</p>
 
           </div>
 
@@ -400,11 +400,11 @@ export default function SiteDashboard() {
 
               </div>
 
-              <button onClick={handleApplyFilters} className="settlements-apply-btn">
+              <button onClick={handleApplyFilters} className="settlements-filter-btn">
 
                 <Filter size={16} />
 
-                Apply
+                적용
 
               </button>
 
@@ -434,15 +434,15 @@ export default function SiteDashboard() {
 
             <tr>
 
-              <th>구매??ID</th>
+              <th>구매자 ID</th>
 
               <th>주문 번호</th>
 
               <th>금액</th>
 
-              <th>?�태</th>
+              <th>상태</th>
 
-              <th>?�성??</th>
+              <th>생성일</th>
 
             </tr>
 
@@ -492,7 +492,7 @@ export default function SiteDashboard() {
 
           <div className="empty-state">
 
-            <p>?�션 ?�음</p>
+            <p>세션 없음</p>
 
           </div>
 

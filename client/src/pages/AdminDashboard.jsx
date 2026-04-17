@@ -262,7 +262,7 @@ export default function AdminDashboard() {
 
             className={`icon-btn ${autoRefresh ? 'active' : ''}`}
 
-            title="?ë ?ë¡ê³ ì¹¨"
+            title="자동 새로고침"
 
           >
 
@@ -270,7 +270,7 @@ export default function AdminDashboard() {
 
           </button>
 
-          <button onClick={handleLogout} className="icon-btn logout" title="ë¡ê·¸?ì">
+          <button onClick={handleLogout} className="icon-btn logout" title="로그아웃">
 
             <LogOut size={18} />
 
@@ -498,7 +498,7 @@ export default function AdminDashboard() {
 
                   <p className="site-amount-usdt">{site.total_usdt?.toFixed(2) || 0} USDT</p>
 
-                  <p className="site-count">?ë£ {site.completed_count || 0}건</p>
+                  <p className="site-count">완료 {site.completed_count || 0}건</p>
 
                 </div>
 

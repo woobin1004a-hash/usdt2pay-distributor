@@ -204,7 +204,7 @@ export default function Sessions() {
 
   const handleDelete = async (sessionId) => {
 
-    if (!confirm('???¸ì???? ?ìê² ìµ?ê¹?')) {
+    if (!confirm('이 세션을 삭제하시겠습니까?')) {
 
       return;
 
@@ -230,7 +230,7 @@ export default function Sessions() {
 
     } catch (error) {
 
-      alert('?¸ì ??  ?¤í¨');
+      alert('세션 삭제 실패');
 
     }
 
@@ -362,7 +362,7 @@ export default function Sessions() {
 
             <tr>
 
-              <th>{t.admin.sessions.buyerId || 'êµ¬ë§¤??ID'}</th>
+              <th>{t.admin.sessions.buyerId || '구매자 ID'}</th>
 
               <th>{t.admin.sessions.siteCode}</th>
 
@@ -374,7 +374,7 @@ export default function Sessions() {
 
               <th>{t.admin.sessions.createdAt}</th>
 
-              <th>?'ì</th>
+              <th>작업</th>
 
             </tr>
 
@@ -422,7 +422,7 @@ export default function Sessions() {
 
                   >
 
-                    ?? 
+                    삭제
 
                   </button>
 

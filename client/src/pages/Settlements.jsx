@@ -284,7 +284,7 @@ export default function Settlements() {
 
           <div className="stat-content">
 
-            <h3>{t.admin.settlements.completedSessions || '?ë£???¸ì'}</h3>
+            <h3>{t.admin.settlements.completedSessions || '완료된 세션'}</h3>
 
             <p className="stat-value">{sessions.length}건</p>
 
@@ -302,7 +302,7 @@ export default function Settlements() {
 
           <div className="stat-content">
 
-            <h3>{t.admin.settlements.totalAmount || 'ì´?ê¸ì¡'}</h3>
+            <h3>{t.admin.settlements.totalAmount || '총금액'}</h3>
 
             <p className="stat-value">
 
@@ -326,7 +326,7 @@ export default function Settlements() {
 
           <div className="settlements-filter-group">
 
-            <label>{t.admin.settlements.siteCode || '?¬ì´??ì½ë'}</label>
+            <label>{t.admin.settlements.siteCode || '사이트 코드'}</label>
 
             <div className="settlements-select-wrapper">
 
@@ -342,7 +342,7 @@ export default function Settlements() {
 
               >
 
-                <option value="">{t.admin.settlements.all || '?ì²´'}</option>
+                <option value="">{t.admin.settlements.all || '전체'}</option>
 
                 {siteCodes.map(sc => (
 
@@ -360,7 +360,7 @@ export default function Settlements() {
 
           <div className="settlements-filter-group date-full-width">
 
-            <label>{t.admin.settlements.dateRange || 'ê¸°ê° ? í'}</label>
+            <label>{t.admin.settlements.dateRange || '기간 선택'}</label>
 
             <div className="settlements-date-range">
 
@@ -418,7 +418,7 @@ export default function Settlements() {
 
               <Filter size={16} />
 
-              {t.admin.settlements.apply || '?ì©'}
+              {t.admin.settlements.apply || '적용'}
 
             </button>
 
@@ -446,7 +446,7 @@ export default function Settlements() {
 
             <tr>
 
-              <th>{t.admin.settlements.buyerId || 'êµ¬ë§¤??ID'}</th>
+              <th>{t.admin.settlements.buyerId || '구매자 ID'}</th>
 
               <th>{t.admin.settlements.siteCode}</th>
 
@@ -496,7 +496,7 @@ export default function Settlements() {
 
           <div className="empty-state">
 
-            <p>{t.admin.settlements.empty || '?ë£???¸ì???ìµ?ë¤'}</p>
+            <p>{t.admin.settlements.empty || '완료된 세션이 없습니다'}</p>
 
           </div>
 
