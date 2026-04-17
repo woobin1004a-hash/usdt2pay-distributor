@@ -202,6 +202,25 @@ router.get('/site/sessions', authMiddleware, (req, res) => {
   }
 });
 
+// Get site admin's own profile (id, wallet_address, etc.)
+router.get('/site/profile', authMiddleware, (req, res) => {
+  try {
+    if (req.user.role !== 'site') {
+      return res.status(403).json({ success: false, message: '접근 거부되었습니다' });
+    }
+    const site = db.prepare(
+      'SELECT id, code, name, username, wallet_address, status FROM site_codes WHERE code = ?'
+    ).get(req.user.siteCode);
+    if (!site) {
+      return res.status(404).json({ success: false, message: '사이트를 찾을 수 없습니다' });
+    }
+    res.json({ success: true, data: site });
+  } catch (error) {
+    console.error('Site profile error:', error);
+    res.status(500).json({ success: false, message: '서버 내부 오류' });
+  }
+});
+
 router.get('/site-codes', authMiddleware, (req, res) => {
   try {
     const siteCodes = db.prepare('SELECT * FROM site_codes ORDER BY created_at DESC').all();

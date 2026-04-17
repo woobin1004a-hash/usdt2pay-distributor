@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 
 import axios from 'axios';
 
-import { LogOut, ArrowLeft, RefreshCw, Wallet, BarChart3, Calendar, Filter, RotateCcw } from 'lucide-react';
+import { LogOut, ArrowLeft, RefreshCw, Wallet, BarChart3, Calendar, Filter, RotateCcw, Pencil, Check, X } from 'lucide-react';
 
 import { useLanguage, LanguageToggle } from '../components/AdminLayout';
 
@@ -36,9 +36,23 @@ export default function SiteDashboard() {
 
   const siteName = localStorage.getItem('siteName');
 
+  const [siteProfile, setSiteProfile] = useState(null);
+
+  const [editingWallet, setEditingWallet] = useState(false);
+
+  const [newWalletAddress, setNewWalletAddress] = useState('');
+
+  const [walletSaving, setWalletSaving] = useState(false);
+
+  const [walletMessage, setWalletMessage] = useState('');
+
 
 
   useEffect(() => {
+
+    document.title = 'XTraders 사이트 어드민';
+
+    fetchSiteProfile();
 
     fetchData();
 
@@ -57,6 +71,76 @@ export default function SiteDashboard() {
     return () => clearInterval(interval);
 
   }, [autoRefresh]);
+
+
+
+  const fetchSiteProfile = async () => {
+
+    try {
+
+      const token = localStorage.getItem('adminToken');
+
+      const res = await axios.get('/api/admin/site/profile', {
+
+        headers: { Authorization: `Bearer ${token}` }
+
+      });
+
+      if (res.data.success) {
+
+        setSiteProfile(res.data.data);
+
+      }
+
+    } catch (error) {
+
+      console.error('Profile fetch error:', error);
+
+    }
+
+  };
+
+
+
+  const handleSaveWallet = async () => {
+
+    if (!siteProfile) return;
+
+    try {
+
+      setWalletSaving(true);
+
+      setWalletMessage('');
+
+      const token = localStorage.getItem('adminToken');
+
+      await axios.put(`/api/admin/site-codes/${siteProfile.id}`,
+
+        { walletAddress: newWalletAddress },
+
+        { headers: { Authorization: `Bearer ${token}` } }
+
+      );
+
+      setSiteProfile(prev => ({ ...prev, wallet_address: newWalletAddress }));
+
+      setEditingWallet(false);
+
+      setWalletMessage('저장되었습니다');
+
+      setTimeout(() => setWalletMessage(''), 3000);
+
+    } catch (error) {
+
+      setWalletMessage('저장 실패: ' + (error.response?.data?.message || '오류'));
+
+    } finally {
+
+      setWalletSaving(false);
+
+    }
+
+  };
 
 
 
@@ -341,6 +425,116 @@ export default function SiteDashboard() {
             </p>
 
           </div>
+
+        </div>
+
+      </div>
+
+
+
+      {/* 지갑 주소 관리 */}
+
+      <div className="form-card">
+
+        <div className="wallet-section">
+
+          <div className="wallet-section-header">
+
+            <h3><Wallet size={16} /> 수신 지갑 주소</h3>
+
+            {walletMessage && (
+
+              <span className={`wallet-msg ${walletMessage.includes('실패') ? 'error' : 'success'}`}>
+
+                {walletMessage}
+
+              </span>
+
+            )}
+
+          </div>
+
+          {editingWallet ? (
+
+            <div className="wallet-edit-row">
+
+              <input
+
+                type="text"
+
+                value={newWalletAddress}
+
+                onChange={e => setNewWalletAddress(e.target.value)}
+
+                className="wallet-input"
+
+                placeholder="TRC20 USDT 지갑 주소"
+
+                autoFocus
+
+              />
+
+              <button
+
+                onClick={handleSaveWallet}
+
+                disabled={walletSaving}
+
+                className="wallet-save-btn"
+
+              >
+
+                <Check size={15} />
+
+                {walletSaving ? '저장 중...' : '저장'}
+
+              </button>
+
+              <button
+
+                onClick={() => setEditingWallet(false)}
+
+                className="wallet-cancel-btn"
+
+              >
+
+                <X size={15} /> 취소
+
+              </button>
+
+            </div>
+
+          ) : (
+
+            <div className="wallet-display-row">
+
+              <code className="wallet-address-display">
+
+                {siteProfile?.wallet_address || '지갑 주소 미설정'}
+
+              </code>
+
+              <button
+
+                onClick={() => {
+
+                  setNewWalletAddress(siteProfile?.wallet_address || '');
+
+                  setEditingWallet(true);
+
+                }}
+
+                className="wallet-edit-btn"
+
+              >
+
+                <Pencil size={15} /> 수정
+
+              </button>
+
+            </div>
+
+          )}
 
         </div>
 
