@@ -173,54 +173,83 @@ export default function SiteCodes() {
 
       {showForm && (
         <div className="form-card">
-          <h3>{editMode ? '?�이??코드 ?�정' : t.admin.siteCodes.create}</h3>
-          <form onSubmit={editMode ? handleUpdate : handleCreate} className="inline-form">
-            {/* Row 1: Code, Name, Submit Button */}
-            <div className="form-row">
-              {!editMode && (
+          <h3>{editMode ? '사이트 코드 수정' : t.admin.siteCodes.create}</h3>
+          <form onSubmit={editMode ? handleUpdate : handleCreate} className="site-code-form">
+            <div className="site-code-form-grid">
+              <div className="form-field">
+                <label>코드</label>
+                {!editMode ? (
+                  <input
+                    type="text"
+                    placeholder={t.admin.siteCodes.codePlaceholder}
+                    value={formData.code}
+                    onChange={(e) => setFormData({ ...formData, code: e.target.value })}
+                    required
+                  />
+                ) : (
+                  <input
+                    type="text"
+                    value={formData.code}
+                    disabled
+                    className="input-disabled"
+                  />
+                )}
+              </div>
+              <div className="form-field">
+                <label>이름</label>
                 <input
                   type="text"
-                  placeholder={t.admin.siteCodes.codePlaceholder}
-                  value={formData.code}
-                  onChange={(e) => setFormData({ ...formData, code: e.target.value })}
+                  placeholder={t.admin.siteCodes.namePlaceholder}
+                  value={formData.name}
+                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                   required
                 />
-              )}
-              {editMode && (
+              </div>
+              <div className="form-field">
+                <label>아이디</label>
                 <input
                   type="text"
-                  placeholder={t.admin.siteCodes.codePlaceholder}
-                  value={formData.code}
-                  disabled
-                  style={{ backgroundColor: '#f5f5f5' }}
+                  placeholder="사용자 아이디"
+                  value={formData.username}
+                  onChange={(e) => setFormData({ ...formData, username: e.target.value })}
+                  required
                 />
+              </div>
+              <div className="form-field">
+                <label>비밀번호</label>
+                <input
+                  type="password"
+                  placeholder={editMode ? '비밀번호 (비워두면 유지)' : '비밀번호'}
+                  value={formData.password}
+                  onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                  required={!editMode}
+                />
+              </div>
+              {!editMode && (
+                <div className="form-field form-field-full">
+                  <label>서브도메인 <span className="label-hint">(비우면 코드 소문자로 자동 생성)</span></label>
+                  <input
+                    type="text"
+                    placeholder="예: mysite"
+                    value={formData.subdomain}
+                    onChange={(e) => setFormData({ ...formData, subdomain: e.target.value })}
+                  />
+                </div>
               )}
-              <input
-                type="text"
-                placeholder={t.admin.siteCodes.namePlaceholder}
-                value={formData.name}
-                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                required
-              />
-              <button type="submit" className="submit-button">{editMode ? '?�정' : t.admin.siteCodes.createBtn}</button>
+              <div className="form-field form-field-full">
+                <label>지갑 주소 <span className="label-hint">(TRON USDT - 비우면 기본 지갑 사용)</span></label>
+                <input
+                  type="text"
+                  placeholder="T..."
+                  value={formData.walletAddress}
+                  onChange={(e) => setFormData({ ...formData, walletAddress: e.target.value })}
+                />
+              </div>
             </div>
-
-            {/* Row 2: Username, Password, Cancel Button */}
-            <div className="form-row">
-              <input
-                type="text"
-                placeholder="?�용???�이??"
-                value={formData.username}
-                onChange={(e) => setFormData({ ...formData, username: e.target.value })}
-                required
-              />
-              <input
-                type="password"
-                placeholder={editMode ? '??비�?번호 (비워?�면 변�??�함)' : '비�?번호'}
-                value={formData.password}
-                onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                required={!editMode}
-              />
+            <div className="form-actions">
+              <button type="submit" className="submit-button">
+                {editMode ? '수정 저장' : t.admin.siteCodes.createBtn}
+              </button>
               <button type="button" onClick={() => {
                 setShowForm(false);
                 setEditMode(false);
@@ -229,28 +258,6 @@ export default function SiteCodes() {
               }} className="cancel-btn">
                 {t.admin.siteCodes.cancel}
               </button>
-            </div>
-
-            {/* Row 3: Subdomain */}
-            {!editMode && (
-              <div className="form-row subdomain-row">
-                <input
-                  type="text"
-                  placeholder="서브도메인(자동 생성시 코드 소문자)"
-                  value={formData.subdomain}
-                  onChange={(e) => setFormData({ ...formData, subdomain: e.target.value })}
-                />
-              </div>
-            )}
-
-            {/* Row 4: Wallet Address */}
-            <div className="form-row">
-              <input
-                type="text"
-                placeholder="지갑 주소 (TRON USDT)"
-                value={formData.walletAddress}
-                onChange={(e) => setFormData({ ...formData, walletAddress: e.target.value })}
-              />
             </div>
           </form>
         </div>
@@ -285,10 +292,9 @@ export default function SiteCodes() {
                 <td className="actions">
                   <button
                     onClick={() => handleEdit(siteCode)}
-                    className="toggle-btn"
-                    style={{ backgroundColor: '#3b82f6', color: 'white' }}
+                    className="edit-btn"
                   >
-                    ?정
+                    <Edit size={14} /> 수정
                   </button>
                   <button
                     onClick={() => handleToggleStatus(siteCode.id, siteCode.status)}
