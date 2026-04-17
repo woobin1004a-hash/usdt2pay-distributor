@@ -428,7 +428,7 @@ export default function AdminDashboard() {
 
           <div className="stat-content">
 
-            <h3>ê¸ì¼ ì´ê¸??</h3>
+            <h3>금일 총금액</h3>
 
             <p className="stat-value">{dailyStats.krw?.toLocaleString() || 0} KRW</p>
 
@@ -450,7 +450,7 @@ export default function AdminDashboard() {
 
           <div className="stat-content">
 
-            <h3>??ì´ê¸??</h3>
+            <h3>이달 총금액</h3>
 
             <p className="stat-value">{monthlyStats.krw?.toLocaleString() || 0} KRW</p>
 
@@ -470,7 +470,7 @@ export default function AdminDashboard() {
 
         <div className="section-header">
 
-          <h2>?¬ì´?¸ë³ ì´??ì° ê¸ì¡</h2>
+          <h2>사이트별 총 결제 금액</h2>
 
         </div>
 
@@ -498,7 +498,7 @@ export default function AdminDashboard() {
 
                   <p className="site-amount-usdt">{site.total_usdt?.toFixed(2) || 0} USDT</p>
 
-                  <p className="site-count">?ë£ {site.completed_count || 0}ê±?</p>
+                  <p className="site-count">?ë£ {site.completed_count || 0}건</p>
 
                 </div>
 
@@ -510,7 +510,7 @@ export default function AdminDashboard() {
 
             <div className="no-data">
 
-              <p>?±ë¡???¬ì´?¸ê? ?ìµ?ë¤</p>
+              <p>등록된 사이트가 없습니다</p>
 
             </div>
 

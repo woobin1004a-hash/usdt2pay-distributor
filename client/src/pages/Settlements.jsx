@@ -286,7 +286,7 @@ export default function Settlements() {
 
             <h3>{t.admin.settlements.completedSessions || '?ë£???¸ì'}</h3>
 
-            <p className="stat-value">{sessions.length}ê±?</p>
+            <p className="stat-value">{sessions.length}건</p>
 
           </div>
 

@@ -322,7 +322,7 @@ export default function PaymentForm({ onSessionCreated, language = 'ko', transla
 
         <div className="site-name-display">
 
-          <span className="site-name-label">?¬ì´??</span>
+          <span className="site-name-label">사이트:</span>
 
           <span className="site-name-value">{siteInfo.name}</span>
 
@@ -454,15 +454,15 @@ export default function PaymentForm({ onSessionCreated, language = 'ko', transla
 
         <div className="quick-amount-buttons">
 
-          <button type="button" onClick={() => handleQuickAmount(10000)}>+1ë§?</button>
+          <button type="button" onClick={() => handleQuickAmount(10000)}>+1만</button>
 
-          <button type="button" onClick={() => handleQuickAmount(50000)}>+5ë§?</button>
+          <button type="button" onClick={() => handleQuickAmount(50000)}>+5만</button>
 
-          <button type="button" onClick={() => handleQuickAmount(100000)}>+10ë§?</button>
+          <button type="button" onClick={() => handleQuickAmount(100000)}>+10만</button>
 
-          <button type="button" onClick={() => handleQuickAmount(500000)}>+50ë§?</button>
+          <button type="button" onClick={() => handleQuickAmount(500000)}>+50만</button>
 
-          <button type="button" onClick={() => handleQuickAmount(1000000)}>+100ë§?</button>
+          <button type="button" onClick={() => handleQuickAmount(1000000)}>+100만</button>
 
         </div>
 

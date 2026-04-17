@@ -248,7 +248,7 @@ export default function SiteDashboard() {
 
 
 
-      {/* 금일 ?�션 / 금일 총금??*/}
+      {/* 금일 세션 / 금일 총금액*/}
 
       <div className="stats-grid">
 
@@ -262,7 +262,7 @@ export default function SiteDashboard() {
 
           <div className="stat-content">
 
-            <h3>금일 ?�션</h3>
+            <h3>금일 세션</h3>
 
             <p className="stat-value">{sessions.filter(s => new Date(s.created_at).toDateString() === new Date().toDateString()).length}�?</p>
 
@@ -280,7 +280,7 @@ export default function SiteDashboard() {
 
           <div className="stat-content">
 
-            <h3>금일 총금??</h3>
+            <h3>금일 총금액</h3>
 
             <p className="stat-value">
 
@@ -298,7 +298,7 @@ export default function SiteDashboard() {
 
 
 
-      {/* ??�??�션 / ??총금??*/}
+      {/* 이달 세션 / 이달 총금액*/}
 
       <div className="stats-grid">
 
@@ -312,7 +312,7 @@ export default function SiteDashboard() {
 
           <div className="stat-content">
 
-            <h3>??�??�션</h3>
+            <h3>이달 세션</h3>
 
             <p className="stat-value">{sessions.filter(s => new Date(s.created_at).getMonth() === new Date().getMonth()).length}�?</p>
 
@@ -330,7 +330,7 @@ export default function SiteDashboard() {
 
           <div className="stat-content">
 
-            <h3>??총금??</h3>
+            <h3>이달 총금액</h3>
 
             <p className="stat-value">
 
@@ -354,7 +354,7 @@ export default function SiteDashboard() {
 
           <div className="settlements-filter-group date-full-width">
 
-            <label>기간 ?�택</label>
+            <label>기간 선택</label>
 
             <div className="settlements-date-range">
 
