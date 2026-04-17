@@ -596,7 +596,7 @@ export default function AdminDashboard() {
 
           <span style={{ color: 'var(--text-secondary)', fontSize: '14px' }}>선호 네트워크:</span>
 
-          {['TRON', 'SOLANA', 'ETHEREUM', 'BSC'].map(net => (
+          {['TRON', 'BSC'].map(net => (
 
             <button
 

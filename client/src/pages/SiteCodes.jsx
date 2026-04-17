@@ -11,7 +11,7 @@ export default function SiteCodes() {
   const [showForm, setShowForm] = useState(false);
   const [editMode, setEditMode] = useState(false);
   const [editId, setEditId] = useState(null);
-  const [formData, setFormData] = useState({ code: '', name: '', username: '', password: '', subdomain: '', walletAddress: '' });
+  const [formData, setFormData] = useState({ code: '', name: '', username: '', password: '', subdomain: '', walletAddress: '', evmWalletAddress: '' });
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -53,7 +53,8 @@ export default function SiteCodes() {
         username: formData.username,
         password: formData.password,
         subdomain: formData.subdomain,
-        walletAddress: formData.walletAddress
+        walletAddress: formData.walletAddress,
+        evmWalletAddress: formData.evmWalletAddress
       }, {
         headers: {
           Authorization: `Bearer ${token}`
@@ -62,7 +63,7 @@ export default function SiteCodes() {
 
       if (response.data.success) {
         alert('Site code created successfully');
-        setFormData({ code: '', name: '', username: '', password: '', subdomain: '', walletAddress: '' });
+        setFormData({ code: '', name: '', username: '', password: '', subdomain: '', walletAddress: '', evmWalletAddress: '' });
         setShowForm(false);
         fetchSiteCodes();
       }
@@ -79,7 +80,8 @@ export default function SiteCodes() {
         name: formData.name,
         username: formData.username,
         password: formData.password,
-        walletAddress: formData.walletAddress
+        walletAddress: formData.walletAddress,
+        evmWalletAddress: formData.evmWalletAddress
       }, {
         headers: {
           Authorization: `Bearer ${token}`
@@ -88,7 +90,7 @@ export default function SiteCodes() {
 
       if (response.data.success) {
         alert('Site code updated successfully');
-        setFormData({ code: '', name: '', username: '', password: '', walletAddress: '' });
+        setFormData({ code: '', name: '', username: '', password: '', walletAddress: '', evmWalletAddress: '' });
         setShowForm(false);
         setEditMode(false);
         setEditId(null);
@@ -105,7 +107,8 @@ export default function SiteCodes() {
       name: siteCode.name,
       username: siteCode.username,
       password: '',
-      walletAddress: siteCode.wallet_address || ''
+      walletAddress: siteCode.wallet_address || '',
+      evmWalletAddress: siteCode.evm_wallet_address || ''
     });
     setEditId(siteCode.id);
     setEditMode(true);
@@ -237,12 +240,21 @@ export default function SiteCodes() {
                 </div>
               )}
               <div className="form-field form-field-full">
-                <label>지갑 주소 <span className="label-hint">(TRON USDT - 비우면 기본 지갑 사용)</span></label>
+                <label>트론 지갑 <span className="label-hint">(TRC20 USDT - 비우면 기본 지갑 사용)</span></label>
                 <input
                   type="text"
                   placeholder="T..."
                   value={formData.walletAddress}
                   onChange={(e) => setFormData({ ...formData, walletAddress: e.target.value })}
+                />
+              </div>
+              <div className="form-field form-field-full">
+                <label>메타마스크 지갑 <span className="label-hint">(BSC BEP20 - 비우면 BSC 건너똑)</span></label>
+                <input
+                  type="text"
+                  placeholder="0x..."
+                  value={formData.evmWalletAddress}
+                  onChange={(e) => setFormData({ ...formData, evmWalletAddress: e.target.value })}
                 />
               </div>
             </div>
@@ -254,7 +266,7 @@ export default function SiteCodes() {
                 setShowForm(false);
                 setEditMode(false);
                 setEditId(null);
-                setFormData({ code: '', name: '', username: '', password: '', subdomain: '', walletAddress: '' });
+                setFormData({ code: '', name: '', username: '', password: '', subdomain: '', walletAddress: '', evmWalletAddress: '' });
               }} className="cancel-btn">
                 {t.admin.siteCodes.cancel}
               </button>
@@ -270,7 +282,8 @@ export default function SiteCodes() {
               <th>{t.admin.siteCodes.code}</th>
               <th>{t.admin.siteCodes.name}</th>
               <th>서브도메인</th>
-              <th>지갑 주소</th>
+              <th>트론 지갑</th>
+              <th>메타마스크 지갑</th>
               <th>{t.admin.siteCodes.status}</th>
               <th>{t.admin.siteCodes.createdAt}</th>
               <th>{t.admin.siteCodes.actions}</th>
@@ -282,7 +295,8 @@ export default function SiteCodes() {
                 <td><code>{siteCode.code}</code></td>
                 <td>{siteCode.name}</td>
                 <td><code>{siteCode.subdomain || '-'}</code></td>
-                <td><code className="mono">{siteCode.wallet_address || '-'}</code></td>
+                <td><code className="mono">{siteCode.wallet_address ? siteCode.wallet_address.slice(0,8)+'...' : '-'}</code></td>
+                <td><code className="mono">{siteCode.evm_wallet_address ? siteCode.evm_wallet_address.slice(0,8)+'...' : '-'}</code></td>
                 <td>
                   <span className={`status-badge ${siteCode.status}`}>
                     {siteCode.status}

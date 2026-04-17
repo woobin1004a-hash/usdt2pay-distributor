@@ -128,9 +128,18 @@ try {
   db.exec('ALTER TABLE site_codes ADD COLUMN wallet_address TEXT');
   console.log('Added wallet_address column to site_codes table');
 } catch (error) {
-  // Column might already exist, ignore error
   if (!error.message.includes('duplicate column name')) {
     console.log('wallet_address column already exists or error:', error.message);
+  }
+}
+
+// Add evm_wallet_address column to site_codes if not exists
+try {
+  db.exec('ALTER TABLE site_codes ADD COLUMN evm_wallet_address TEXT');
+  console.log('Added evm_wallet_address column to site_codes table');
+} catch (error) {
+  if (!error.message.includes('duplicate column name')) {
+    console.log('evm_wallet_address column already exists or error:', error.message);
   }
 }
 

@@ -117,7 +117,7 @@ router.post('/site-login', (req, res) => {
 
 router.post('/site-codes', authMiddleware, (req, res) => {
   try {
-    const { code, name, username, password, subdomain: customSubdomain, walletAddress } = req.body;
+    const { code, name, username, password, subdomain: customSubdomain, walletAddress, evmWalletAddress } = req.body;
 
     if (!code || !name || !username || !password) {
       return res.status(400).json({
@@ -131,8 +131,8 @@ router.post('/site-codes', authMiddleware, (req, res) => {
     // Use provided subdomain or auto-generate from code (lowercase)
     const subdomain = customSubdomain ? customSubdomain.toLowerCase() : code.toLowerCase();
 
-    const stmt = db.prepare('INSERT INTO site_codes (code, name, username, password, subdomain, wallet_address) VALUES (?, ?, ?, ?, ?, ?)');
-    const result = stmt.run(code, name, username, hashedPassword, subdomain, walletAddress || null);
+    const stmt = db.prepare('INSERT INTO site_codes (code, name, username, password, subdomain, wallet_address, evm_wallet_address) VALUES (?, ?, ?, ?, ?, ?, ?)');
+    const result = stmt.run(code, name, username, hashedPassword, subdomain, walletAddress || null, evmWalletAddress || null);
 
     res.json({
       success: true,
@@ -143,6 +143,7 @@ router.post('/site-codes', authMiddleware, (req, res) => {
         username,
         subdomain,
         walletAddress: walletAddress || null,
+        evmWalletAddress: evmWalletAddress || null,
         status: 'active'
       }
     });
@@ -209,7 +210,7 @@ router.get('/site/profile', authMiddleware, (req, res) => {
       return res.status(403).json({ success: false, message: '접근 거부되었습니다' });
     }
     const site = db.prepare(
-      'SELECT id, code, name, username, wallet_address, status FROM site_codes WHERE code = ?'
+      'SELECT id, code, name, username, wallet_address, evm_wallet_address, status FROM site_codes WHERE code = ?'
     ).get(req.user.siteCode);
     if (!site) {
       return res.status(404).json({ success: false, message: '사이트를 찾을 수 없습니다' });
@@ -270,7 +271,7 @@ router.delete('/site-codes/:id', authMiddleware, (req, res) => {
 router.put('/site-codes/:id', authMiddleware, (req, res) => {
   try {
     const { id } = req.params;
-    const { name, username, password, status, walletAddress } = req.body;
+    const { name, username, password, status, walletAddress, evmWalletAddress } = req.body;
 
     const siteCode = db.prepare('SELECT * FROM site_codes WHERE id = ?').get(id);
 
@@ -289,7 +290,7 @@ router.put('/site-codes/:id', authMiddleware, (req, res) => {
       });
     }
 
-    // Site admins can only update wallet address
+    // Site admins can only update wallet addresses
     if (req.user.role === 'site' && (name || username || password || status)) {
       return res.status(403).json({
         success: false,
@@ -332,6 +333,11 @@ router.put('/site-codes/:id', authMiddleware, (req, res) => {
     if (walletAddress !== undefined) {
       updates.push('wallet_address = ?');
       values.push(walletAddress);
+    }
+
+    if (evmWalletAddress !== undefined) {
+      updates.push('evm_wallet_address = ?');
+      values.push(evmWalletAddress);
     }
 
     if (updates.length === 0) {
@@ -869,7 +875,7 @@ router.put('/settings', authMiddleware, (req, res) => {
       return res.status(403).json({ success: false, message: '접근 거부되었습니다' });
     }
     const { preferred_network } = req.body;
-    const allowed = ['TRON', 'SOLANA', 'ETHEREUM', 'BSC'];
+    const allowed = ['TRON', 'BSC'];
     if (preferred_network && !allowed.includes(preferred_network)) {
       return res.status(400).json({ success: false, message: '유효하지 않은 네트워크입니다' });
     }

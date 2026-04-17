@@ -46,6 +46,14 @@ export default function SiteDashboard() {
 
   const [walletMessage, setWalletMessage] = useState('');
 
+  const [editingEvmWallet, setEditingEvmWallet] = useState(false);
+
+  const [newEvmWalletAddress, setNewEvmWalletAddress] = useState('');
+
+  const [evmWalletSaving, setEvmWalletSaving] = useState(false);
+
+  const [evmWalletMessage, setEvmWalletMessage] = useState('');
+
 
 
   useEffect(() => {
@@ -137,6 +145,48 @@ export default function SiteDashboard() {
     } finally {
 
       setWalletSaving(false);
+
+    }
+
+  };
+
+
+
+  const handleSaveEvmWallet = async () => {
+
+    if (!siteProfile) return;
+
+    try {
+
+      setEvmWalletSaving(true);
+
+      setEvmWalletMessage('');
+
+      const token = localStorage.getItem('adminToken');
+
+      await axios.put(`/api/admin/site-codes/${siteProfile.id}`,
+
+        { evmWalletAddress: newEvmWalletAddress },
+
+        { headers: { Authorization: `Bearer ${token}` } }
+
+      );
+
+      setSiteProfile(prev => ({ ...prev, evm_wallet_address: newEvmWalletAddress }));
+
+      setEditingEvmWallet(false);
+
+      setEvmWalletMessage('저장되었습니다');
+
+      setTimeout(() => setEvmWalletMessage(''), 3000);
+
+    } catch (error) {
+
+      setEvmWalletMessage('저장 실패: ' + (error.response?.data?.message || '오류'));
+
+    } finally {
+
+      setEvmWalletSaving(false);
 
     }
 
@@ -432,7 +482,7 @@ export default function SiteDashboard() {
 
 
 
-      {/* 지갑 주소 관리 - 테마 카드 */}
+      {/* 트론 지갑 관리 */}
 
       <div className="admin-card">
 
@@ -440,7 +490,7 @@ export default function SiteDashboard() {
 
           <Wallet size={18} />
 
-          <span>수신 지갑 주소</span>
+          <span>트론 지갑 (TRC20 USDT)</span>
 
           {walletMessage && (
 
@@ -468,7 +518,7 @@ export default function SiteDashboard() {
 
               className="wallet-dark-input"
 
-              placeholder="TRC20 USDT 지갑 주소 입력"
+              placeholder="T... (TRC20 USDT 지갑 주소)"
 
               autoFocus
 
@@ -476,29 +526,13 @@ export default function SiteDashboard() {
 
             <div className="wallet-actions">
 
-              <button
+              <button onClick={handleSaveWallet} disabled={walletSaving} className="btn-primary">
 
-                onClick={handleSaveWallet}
-
-                disabled={walletSaving}
-
-                className="btn-primary"
-
-              >
-
-                <Check size={15} />
-
-                {walletSaving ? '저장 중...' : '저장'}
+                <Check size={15} /> {walletSaving ? '저장 중...' : '저장'}
 
               </button>
 
-              <button
-
-                onClick={() => setEditingWallet(false)}
-
-                className="btn-secondary"
-
-              >
+              <button onClick={() => setEditingWallet(false)} className="btn-secondary">
 
                 <X size={15} /> 취소
 
@@ -512,25 +546,89 @@ export default function SiteDashboard() {
 
           <div className="wallet-display-box">
 
-            <code className="wallet-code">
+            <code className="wallet-code">{siteProfile?.wallet_address || '트론 지갑 주소가 설정되지 않았습니다'}</code>
 
-              {siteProfile?.wallet_address || '지갑 주소가 설정되지 않았습니다'}
+            <button onClick={() => { setNewWalletAddress(siteProfile?.wallet_address || ''); setEditingWallet(true); }} className="btn-edit">
 
-            </code>
+              <Pencil size={15} /> 수정
 
-            <button
+            </button>
 
-              onClick={() => {
+          </div>
 
-                setNewWalletAddress(siteProfile?.wallet_address || '');
+        )}
 
-                setEditingWallet(true);
+      </div>
 
-              }}
 
-              className="btn-edit"
 
-            >
+      {/* 메타마스크 지갑 관리 */}
+
+      <div className="admin-card">
+
+        <div className="admin-card-header">
+
+          <Wallet size={18} />
+
+          <span>메타마스크 지갑 (BSC BEP20)</span>
+
+          {evmWalletMessage && (
+
+            <span className={`wallet-toast ${evmWalletMessage.includes('실패') ? 'error' : 'success'}`}>
+
+              {evmWalletMessage}
+
+            </span>
+
+          )}
+
+        </div>
+
+        {editingEvmWallet ? (
+
+          <div className="wallet-edit-box">
+
+            <input
+
+              type="text"
+
+              value={newEvmWalletAddress}
+
+              onChange={e => setNewEvmWalletAddress(e.target.value)}
+
+              className="wallet-dark-input"
+
+              placeholder="0x... (BSC BEP20 MetaMask 지갑 주소)"
+
+              autoFocus
+
+            />
+
+            <div className="wallet-actions">
+
+              <button onClick={handleSaveEvmWallet} disabled={evmWalletSaving} className="btn-primary">
+
+                <Check size={15} /> {evmWalletSaving ? '저장 중...' : '저장'}
+
+              </button>
+
+              <button onClick={() => setEditingEvmWallet(false)} className="btn-secondary">
+
+                <X size={15} /> 취소
+
+              </button>
+
+            </div>
+
+          </div>
+
+        ) : (
+
+          <div className="wallet-display-box">
+
+            <code className="wallet-code">{siteProfile?.evm_wallet_address || '메타마스크 지갑 주소가 설정되지 않았습니다'}</code>
+
+            <button onClick={() => { setNewEvmWalletAddress(siteProfile?.evm_wallet_address || ''); setEditingEvmWallet(true); }} className="btn-edit">
 
               <Pencil size={15} /> 수정
 
