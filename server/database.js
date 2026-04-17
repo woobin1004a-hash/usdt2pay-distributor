@@ -60,6 +60,7 @@ db.exec(`
     password TEXT NOT NULL,
     status TEXT DEFAULT 'active',
     subdomain TEXT,
+    wallet_address TEXT,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
   );
 
@@ -112,6 +113,17 @@ try {
   // Column might already exist, ignore error
   if (!error.message.includes('duplicate column name')) {
     console.log('buyer_id column already exists or error:', error.message);
+  }
+}
+
+// Add wallet_address column to site_codes if not exists
+try {
+  db.exec('ALTER TABLE site_codes ADD COLUMN wallet_address TEXT');
+  console.log('Added wallet_address column to site_codes table');
+} catch (error) {
+  // Column might already exist, ignore error
+  if (!error.message.includes('duplicate column name')) {
+    console.log('wallet_address column already exists or error:', error.message);
   }
 }
 

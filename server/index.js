@@ -149,7 +149,7 @@ app.post('/api/external-payment/sessions', async (req, res) => {
       orderRef: generatedOrderRef,
       amount: parseFloat(amount),
       fiatAmount: fiatAmount ? parseFloat(fiatAmount) : undefined,
-      destinationWalletAddress: destinationWalletAddress || DESTINATION_WALLET,
+      destinationWalletAddress: destinationWalletAddress || siteCodeData.wallet_address || DESTINATION_WALLET,
       shopperIdentifier: uuidv4(), // Always use UUID for XTraders API
       preferredNetwork: preferredNetwork || 'TRON'
     };

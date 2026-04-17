@@ -117,7 +117,7 @@ router.post('/site-login', (req, res) => {
 
 router.post('/site-codes', authMiddleware, (req, res) => {
   try {
-    const { code, name, username, password, subdomain: customSubdomain } = req.body;
+    const { code, name, username, password, subdomain: customSubdomain, walletAddress } = req.body;
 
     if (!code || !name || !username || !password) {
       return res.status(400).json({
@@ -131,8 +131,8 @@ router.post('/site-codes', authMiddleware, (req, res) => {
     // Use provided subdomain or auto-generate from code (lowercase)
     const subdomain = customSubdomain ? customSubdomain.toLowerCase() : code.toLowerCase();
 
-    const stmt = db.prepare('INSERT INTO site_codes (code, name, username, password, subdomain) VALUES (?, ?, ?, ?, ?)');
-    const result = stmt.run(code, name, username, hashedPassword, subdomain);
+    const stmt = db.prepare('INSERT INTO site_codes (code, name, username, password, subdomain, wallet_address) VALUES (?, ?, ?, ?, ?, ?)');
+    const result = stmt.run(code, name, username, hashedPassword, subdomain, walletAddress || null);
 
     res.json({
       success: true,
@@ -142,6 +142,7 @@ router.post('/site-codes', authMiddleware, (req, res) => {
         name,
         username,
         subdomain,
+        walletAddress: walletAddress || null,
         status: 'active'
       }
     });
@@ -250,7 +251,7 @@ router.delete('/site-codes/:id', authMiddleware, (req, res) => {
 router.put('/site-codes/:id', authMiddleware, (req, res) => {
   try {
     const { id } = req.params;
-    const { name, username, password, status } = req.body;
+    const { name, username, password, status, walletAddress } = req.body;
 
     const siteCode = db.prepare('SELECT * FROM site_codes WHERE id = ?').get(id);
 
@@ -258,6 +259,22 @@ router.put('/site-codes/:id', authMiddleware, (req, res) => {
       return res.status(404).json({
         success: false,
         message: '사이트 코드를 찾을 수 없습니다'
+      });
+    }
+
+    // Role-based access check
+    if (req.user.role === 'site' && req.user.siteCode !== siteCode.code) {
+      return res.status(403).json({
+        success: false,
+        message: '본인 사이트만 수정할 수 있습니다'
+      });
+    }
+
+    // Site admins can only update wallet address
+    if (req.user.role === 'site' && (name || username || password || status)) {
+      return res.status(403).json({
+        success: false,
+        message: '지갑 주소만 수정할 수 있습니다'
       });
     }
 
@@ -275,7 +292,7 @@ router.put('/site-codes/:id', authMiddleware, (req, res) => {
       if (existing) {
         return res.status(400).json({
           success: false,
-        message: '이미 존재하는 아이디입니다'
+          message: '이미 존재하는 아이디입니다'
         });
       }
       updates.push('username = ?');
@@ -291,6 +308,11 @@ router.put('/site-codes/:id', authMiddleware, (req, res) => {
     if (status && ['active', 'inactive'].includes(status)) {
       updates.push('status = ?');
       values.push(status);
+    }
+
+    if (walletAddress !== undefined) {
+      updates.push('wallet_address = ?');
+      values.push(walletAddress);
     }
 
     if (updates.length === 0) {
@@ -314,7 +336,7 @@ router.put('/site-codes/:id', authMiddleware, (req, res) => {
 
     res.json({
       success: true,
-      message: '사이트 코드가 성공적으로 업데이트되었습니다'
+      message: '사이트 코드가 업데이트되었습니다'
     });
 
   } catch (error) {

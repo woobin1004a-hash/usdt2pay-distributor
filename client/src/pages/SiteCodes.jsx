@@ -11,11 +11,11 @@ export default function SiteCodes() {
   const [showForm, setShowForm] = useState(false);
   const [editMode, setEditMode] = useState(false);
   const [editId, setEditId] = useState(null);
-  const [formData, setFormData] = useState({ code: '', name: '', username: '', password: '', subdomain: '' });
+  const [formData, setFormData] = useState({ code: '', name: '', username: '', password: '', subdomain: '', walletAddress: '' });
   const navigate = useNavigate();
 
   useEffect(() => {
-    document.title = 'XTraders ?�이??코드 관�?;
+    document.title = 'XTraders 사이트 코드 관리';
   }, []);
 
   useEffect(() => {
@@ -52,7 +52,8 @@ export default function SiteCodes() {
         name: formData.name,
         username: formData.username,
         password: formData.password,
-        subdomain: formData.subdomain
+        subdomain: formData.subdomain,
+        walletAddress: formData.walletAddress
       }, {
         headers: {
           Authorization: `Bearer ${token}`
@@ -61,7 +62,7 @@ export default function SiteCodes() {
 
       if (response.data.success) {
         alert('Site code created successfully');
-        setFormData({ code: '', name: '', username: '', password: '', subdomain: '' });
+        setFormData({ code: '', name: '', username: '', password: '', subdomain: '', walletAddress: '' });
         setShowForm(false);
         fetchSiteCodes();
       }
@@ -77,7 +78,8 @@ export default function SiteCodes() {
       const response = await axios.put(`/api/admin/site-codes/${editId}`, {
         name: formData.name,
         username: formData.username,
-        password: formData.password
+        password: formData.password,
+        walletAddress: formData.walletAddress
       }, {
         headers: {
           Authorization: `Bearer ${token}`
@@ -86,7 +88,7 @@ export default function SiteCodes() {
 
       if (response.data.success) {
         alert('Site code updated successfully');
-        setFormData({ code: '', name: '', username: '', password: '' });
+        setFormData({ code: '', name: '', username: '', password: '', walletAddress: '' });
         setShowForm(false);
         setEditMode(false);
         setEditId(null);
@@ -102,7 +104,8 @@ export default function SiteCodes() {
       code: siteCode.code,
       name: siteCode.name,
       username: siteCode.username,
-      password: ''
+      password: '',
+      walletAddress: siteCode.wallet_address || ''
     });
     setEditId(siteCode.id);
     setEditMode(true);
@@ -170,7 +173,7 @@ export default function SiteCodes() {
 
       {showForm && (
         <div className="form-card">
-          <h3>{editMode ? '?�이??코드 ?�정' : t.admin.siteCodes.create}</h3>
+          <h3>{editMode ? '?�이??코드 ?�정' : t.admin.siteCodes.create}</h3>
           <form onSubmit={editMode ? handleUpdate : handleCreate} className="inline-form">
             {/* Row 1: Code, Name, Submit Button */}
             <div className="form-row">
@@ -199,21 +202,21 @@ export default function SiteCodes() {
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                 required
               />
-              <button type="submit" className="submit-button">{editMode ? '?�정' : t.admin.siteCodes.createBtn}</button>
+              <button type="submit" className="submit-button">{editMode ? '?�정' : t.admin.siteCodes.createBtn}</button>
             </div>
 
             {/* Row 2: Username, Password, Cancel Button */}
             <div className="form-row">
               <input
                 type="text"
-                placeholder="?�용???�이??
+                placeholder="?�용???�이??"
                 value={formData.username}
                 onChange={(e) => setFormData({ ...formData, username: e.target.value })}
                 required
               />
               <input
                 type="password"
-                placeholder={editMode ? '??비�?번호 (비워?�면 변�??�함)' : '비�?번호'}
+                placeholder={editMode ? '??비�?번호 (비워?�면 변�??�함)' : '비�?번호'}
                 value={formData.password}
                 onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                 required={!editMode}
@@ -222,7 +225,7 @@ export default function SiteCodes() {
                 setShowForm(false);
                 setEditMode(false);
                 setEditId(null);
-                setFormData({ code: '', name: '', username: '', password: '', subdomain: '' });
+                setFormData({ code: '', name: '', username: '', password: '', subdomain: '', walletAddress: '' });
               }} className="cancel-btn">
                 {t.admin.siteCodes.cancel}
               </button>
@@ -233,12 +236,22 @@ export default function SiteCodes() {
               <div className="form-row subdomain-row">
                 <input
                   type="text"
-                  placeholder="?�브?�메??(?�동 ?�성?? 코드 ?�문??"
+                  placeholder="서브도메인(자동 생성시 코드 소문자)"
                   value={formData.subdomain}
                   onChange={(e) => setFormData({ ...formData, subdomain: e.target.value })}
                 />
               </div>
             )}
+
+            {/* Row 4: Wallet Address */}
+            <div className="form-row">
+              <input
+                type="text"
+                placeholder="지갑 주소 (TRON USDT)"
+                value={formData.walletAddress}
+                onChange={(e) => setFormData({ ...formData, walletAddress: e.target.value })}
+              />
+            </div>
           </form>
         </div>
       )}
@@ -249,7 +262,8 @@ export default function SiteCodes() {
             <tr>
               <th>{t.admin.siteCodes.code}</th>
               <th>{t.admin.siteCodes.name}</th>
-              <th>?�브?�메??/th>
+              <th>서브도메인</th>
+              <th>지갑 주소</th>
               <th>{t.admin.siteCodes.status}</th>
               <th>{t.admin.siteCodes.createdAt}</th>
               <th>{t.admin.siteCodes.actions}</th>
@@ -261,6 +275,7 @@ export default function SiteCodes() {
                 <td><code>{siteCode.code}</code></td>
                 <td>{siteCode.name}</td>
                 <td><code>{siteCode.subdomain || '-'}</code></td>
+                <td><code className="mono">{siteCode.wallet_address || '-'}</code></td>
                 <td>
                   <span className={`status-badge ${siteCode.status}`}>
                     {siteCode.status}
@@ -273,7 +288,7 @@ export default function SiteCodes() {
                     className="toggle-btn"
                     style={{ backgroundColor: '#3b82f6', color: 'white' }}
                   >
-                    ?�정
+                    ?정
                   </button>
                   <button
                     onClick={() => handleToggleStatus(siteCode.id, siteCode.status)}
