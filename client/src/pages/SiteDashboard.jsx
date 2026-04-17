@@ -264,7 +264,7 @@ export default function SiteDashboard() {
 
             <h3>금일 ?�션</h3>
 
-            <p className="stat-value">{sessions.filter(s => new Date(s.created_at).toDateString() === new Date().toDateString()).length}�?/p>
+            <p className="stat-value">{sessions.filter(s => new Date(s.created_at).toDateString() === new Date().toDateString()).length}�?</p>
 
           </div>
 
@@ -280,7 +280,7 @@ export default function SiteDashboard() {
 
           <div className="stat-content">
 
-            <h3>금일 총금??/h3>
+            <h3>금일 총금??</h3>
 
             <p className="stat-value">
 
@@ -314,7 +314,7 @@ export default function SiteDashboard() {
 
             <h3>??�??�션</h3>
 
-            <p className="stat-value">{sessions.filter(s => new Date(s.created_at).getMonth() === new Date().getMonth()).length}�?/p>
+            <p className="stat-value">{sessions.filter(s => new Date(s.created_at).getMonth() === new Date().getMonth()).length}�?</p>
 
           </div>
 
@@ -330,7 +330,7 @@ export default function SiteDashboard() {
 
           <div className="stat-content">
 
-            <h3>??총금??/h3>
+            <h3>??총금??</h3>
 
             <p className="stat-value">
 
@@ -428,7 +428,7 @@ export default function SiteDashboard() {
 
               <th>?�태</th>
 
-              <th>?�성??/th>
+              <th>?�성??</th>
 
             </tr>
 

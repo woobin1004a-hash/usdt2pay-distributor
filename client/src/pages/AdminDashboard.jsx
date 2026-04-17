@@ -428,7 +428,7 @@ export default function AdminDashboard() {
 
           <div className="stat-content">
 
-            <h3>ê¸ì¼ ì´ê¸??/h3>
+            <h3>ê¸ì¼ ì´ê¸??</h3>
 
             <p className="stat-value">{dailyStats.krw?.toLocaleString() || 0} KRW</p>
 
@@ -450,7 +450,7 @@ export default function AdminDashboard() {
 
           <div className="stat-content">
 
-            <h3>??ì´ê¸??/h3>
+            <h3>??ì´ê¸??</h3>
 
             <p className="stat-value">{monthlyStats.krw?.toLocaleString() || 0} KRW</p>
 
@@ -498,7 +498,7 @@ export default function AdminDashboard() {
 
                   <p className="site-amount-usdt">{site.total_usdt?.toFixed(2) || 0} USDT</p>
 
-                  <p className="site-count">?ë£ {site.completed_count || 0}ê±?/p>
+                  <p className="site-count">?ë£ {site.completed_count || 0}ê±?</p>
 
                 </div>
 

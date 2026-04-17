@@ -182,7 +182,7 @@ export default function SiteCodes() {
                   type="text"
                   placeholder={t.admin.siteCodes.codePlaceholder}
                   value={formData.code}
-                  onChange={(e) = /> setFormData({ ...formData, code: e.target.value })}
+                  onChange={(e) => setFormData({ ...formData, code: e.target.value })}
                   required
                 />
               )}
@@ -199,7 +199,7 @@ export default function SiteCodes() {
                 type="text"
                 placeholder={t.admin.siteCodes.namePlaceholder}
                 value={formData.name}
-                onChange={(e) = /> setFormData({ ...formData, name: e.target.value })}
+                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                 required
               />
               <button type="submit" className="submit-button">{editMode ? '?�정' : t.admin.siteCodes.createBtn}</button>
@@ -211,14 +211,14 @@ export default function SiteCodes() {
                 type="text"
                 placeholder="?�용???�이??"
                 value={formData.username}
-                onChange={(e) = /> setFormData({ ...formData, username: e.target.value })}
+                onChange={(e) => setFormData({ ...formData, username: e.target.value })}
                 required
               />
               <input
                 type="password"
                 placeholder={editMode ? '??비�?번호 (비워?�면 변�??�함)' : '비�?번호'}
                 value={formData.password}
-                onChange={(e) = /> setFormData({ ...formData, password: e.target.value })}
+                onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                 required={!editMode}
               />
               <button type="button" onClick={() => {
@@ -238,7 +238,7 @@ export default function SiteCodes() {
                   type="text"
                   placeholder="서브도메인(자동 생성시 코드 소문자)"
                   value={formData.subdomain}
-                  onChange={(e) = /> setFormData({ ...formData, subdomain: e.target.value })}
+                  onChange={(e) => setFormData({ ...formData, subdomain: e.target.value })}
                 />
               </div>
             )}
@@ -249,7 +249,7 @@ export default function SiteCodes() {
                 type="text"
                 placeholder="지갑 주소 (TRON USDT)"
                 value={formData.walletAddress}
-                onChange={(e) = /> setFormData({ ...formData, walletAddress: e.target.value })}
+                onChange={(e) => setFormData({ ...formData, walletAddress: e.target.value })}
               />
             </div>
           </form>
