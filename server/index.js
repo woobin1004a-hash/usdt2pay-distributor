@@ -150,6 +150,9 @@ app.post('/api/external-payment/sessions', async (req, res) => {
     const resolvedWallet = resolvedNetwork === 'BSC'
       ? (destinationWalletAddress || siteCodeData.evm_wallet_address || DESTINATION_WALLET)
       : (destinationWalletAddress || siteCodeData.wallet_address || DESTINATION_WALLET);
+    console.log('[SESSION] networkSetting:', networkSetting);
+    console.log('[SESSION] resolvedNetwork:', resolvedNetwork);
+    console.log('[SESSION] resolvedWallet:', resolvedWallet);
     const sessionData = {
       orderRef: generatedOrderRef,
       amount: parseFloat(amount),
