@@ -188,6 +188,8 @@ export default function AdminLogin() {
 
             <input
 
+              className="login-input"
+
               type="text"
 
               id="username"
@@ -200,6 +202,10 @@ export default function AdminLogin() {
 
               placeholder="" />
 
+          </div>
+
+          <div className="login-form-group">
+
             <label htmlFor="password">
 
               <KeyRound size={16} />
@@ -209,6 +215,8 @@ export default function AdminLogin() {
             </label>
 
             <input
+
+              className="login-input"
 
               type="password"
 
