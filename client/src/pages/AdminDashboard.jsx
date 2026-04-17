@@ -4,7 +4,7 @@ import { useNavigate, Link } from 'react-router-dom';
 
 import axios from 'axios';
 
-import { LogOut, Code, FileText, DollarSign, RefreshCw, Wallet, Clock, CheckCircle2, Layers, ShieldCheck, Calendar, TrendingUp } from 'lucide-react';
+import { LogOut, Code, FileText, DollarSign, RefreshCw, Wallet, Clock, CheckCircle2, Layers, ShieldCheck, Calendar, TrendingUp, Settings } from 'lucide-react';
 
 import { useLanguage, LanguageToggle } from '../components/AdminLayout';
 
@@ -30,6 +30,10 @@ export default function AdminDashboard() {
 
   const [autoRefresh, setAutoRefresh] = useState(true);
 
+  const [preferredNetwork, setPreferredNetwork] = useState('TRON');
+
+  const [settingsMsg, setSettingsMsg] = useState('');
+
   const navigate = useNavigate();
 
 
@@ -47,6 +51,8 @@ export default function AdminDashboard() {
     fetchStats();
 
     fetchSiteStats();
+
+    fetchSettings();
 
   }, []);
 
@@ -193,6 +199,58 @@ export default function AdminDashboard() {
     } catch (error) {
 
       console.error('Error fetching site stats:', error);
+
+    }
+
+  };
+
+
+
+  const fetchSettings = async () => {
+
+    try {
+
+      const token = localStorage.getItem('adminToken');
+
+      const res = await axios.get('/api/admin/settings', { headers: { Authorization: `Bearer ${token}` } });
+
+      if (res.data.success && res.data.data.preferred_network) {
+
+        setPreferredNetwork(res.data.data.preferred_network);
+
+      }
+
+    } catch (error) {
+
+      console.error('Failed to fetch settings:', error);
+
+    }
+
+  };
+
+
+
+  const saveSettings = async () => {
+
+    try {
+
+      const token = localStorage.getItem('adminToken');
+
+      const res = await axios.put('/api/admin/settings', { preferred_network: preferredNetwork }, { headers: { Authorization: `Bearer ${token}` } });
+
+      if (res.data.success) {
+
+        setSettingsMsg('저장되었습니다');
+
+        setTimeout(() => setSettingsMsg(''), 2000);
+
+      }
+
+    } catch (error) {
+
+      setSettingsMsg('저장 실패');
+
+      setTimeout(() => setSettingsMsg(''), 2000);
 
     }
 
@@ -519,6 +577,72 @@ export default function AdminDashboard() {
         </div>
 
       </div>
+
+      {/* 결제 네트워크 설정 */}
+
+      <div className="admin-card" style={{ marginTop: '24px' }}>
+
+        <div className="admin-card-header">
+
+          <Settings size={18} />
+
+          <span>결제 네트워크 설정</span>
+
+          {settingsMsg && <span style={{ marginLeft: '12px', fontSize: '13px', color: settingsMsg === '저장되었습니다' ? '#4ade80' : '#f87171' }}>{settingsMsg}</span>}
+
+        </div>
+
+        <div style={{ padding: '16px 0', display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+
+          <span style={{ color: 'var(--text-secondary)', fontSize: '14px' }}>선호 네트워크:</span>
+
+          {['TRON', 'SOLANA', 'ETHEREUM', 'BSC'].map(net => (
+
+            <button
+
+              key={net}
+
+              onClick={() => setPreferredNetwork(net)}
+
+              style={{
+
+                padding: '6px 16px',
+
+                borderRadius: '6px',
+
+                border: preferredNetwork === net ? '2px solid #4ade80' : '1px solid var(--border)',
+
+                background: preferredNetwork === net ? 'rgba(74, 222, 128, 0.1)' : 'var(--card-bg)',
+
+                color: preferredNetwork === net ? '#4ade80' : 'var(--text-secondary)',
+
+                cursor: 'pointer',
+
+                fontWeight: preferredNetwork === net ? '600' : '400',
+
+                fontSize: '13px'
+
+              }}
+
+            >
+
+              {net}
+
+            </button>
+
+          ))}
+
+          <button onClick={saveSettings} className="btn-filter-apply" style={{ marginLeft: '8px' }}>
+
+            저장
+
+          </button>
+
+        </div>
+
+      </div>
+
+
 
     </div>
 

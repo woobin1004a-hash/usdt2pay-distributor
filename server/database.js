@@ -100,10 +100,17 @@ db.exec(`
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
   );
 
+  CREATE TABLE IF NOT EXISTS settings (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL
+  );
+
   CREATE INDEX IF NOT EXISTS idx_sessions_site_code ON payment_sessions(site_code);
   CREATE INDEX IF NOT EXISTS idx_sessions_status ON payment_sessions(status);
   CREATE INDEX IF NOT EXISTS idx_settlements_site_code ON settlements(site_code);
 `);
+
+db.prepare("INSERT OR IGNORE INTO settings (key, value) VALUES ('preferred_network', 'TRON')").run();
 
 // Add buyer_id column if not exists
 try {

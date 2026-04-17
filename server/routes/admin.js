@@ -849,4 +849,38 @@ router.get('/stats/monthly-settlements', authMiddleware, (req, res) => {
   }
 });
 
+// Get global settings
+router.get('/settings', authMiddleware, (req, res) => {
+  try {
+    const rows = db.prepare('SELECT key, value FROM settings').all();
+    const data = {};
+    rows.forEach(r => { data[r.key] = r.value; });
+    res.json({ success: true, data });
+  } catch (error) {
+    console.error('Get settings error:', error);
+    res.status(500).json({ success: false, message: '서버 내부 오류' });
+  }
+});
+
+// Update global settings (super admin only)
+router.put('/settings', authMiddleware, (req, res) => {
+  try {
+    if (req.user.role !== 'admin') {
+      return res.status(403).json({ success: false, message: '접근 거부되었습니다' });
+    }
+    const { preferred_network } = req.body;
+    const allowed = ['TRON', 'SOLANA', 'ETHEREUM', 'BSC'];
+    if (preferred_network && !allowed.includes(preferred_network)) {
+      return res.status(400).json({ success: false, message: '유효하지 않은 네트워크입니다' });
+    }
+    if (preferred_network) {
+      db.prepare('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)').run('preferred_network', preferred_network);
+    }
+    res.json({ success: true, message: '설정이 저장되었습니다' });
+  } catch (error) {
+    console.error('Update settings error:', error);
+    res.status(500).json({ success: false, message: '서버 내부 오류' });
+  }
+});
+
 module.exports = router;

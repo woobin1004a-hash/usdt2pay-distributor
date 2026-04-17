@@ -145,13 +145,14 @@ app.post('/api/external-payment/sessions', async (req, res) => {
       });
     }
 
+    const networkSetting = db.prepare("SELECT value FROM settings WHERE key = 'preferred_network'").get();
     const sessionData = {
       orderRef: generatedOrderRef,
       amount: parseFloat(amount),
       fiatAmount: fiatAmount ? parseFloat(fiatAmount) : undefined,
       destinationWalletAddress: destinationWalletAddress || siteCodeData.wallet_address || DESTINATION_WALLET,
       shopperIdentifier: uuidv4(), // Always use UUID for XTraders API
-      preferredNetwork: preferredNetwork || 'TRON'
+      preferredNetwork: preferredNetwork || networkSetting?.value || 'TRON'
     };
 
     const apiUrl = `${XTRADERS_API_URL}/api/external-payment/sessions`;
