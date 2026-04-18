@@ -58,7 +58,7 @@ export default function Settlements() {
 
       const interval = setInterval(() => {
 
-        fetchSessions();
+        fetchSessions(true);
 
       }, 3000);
 
@@ -106,11 +106,11 @@ export default function Settlements() {
 
 
 
-  const fetchSessions = async () => {
+  const fetchSessions = async (silent = false) => {
 
     try {
 
-      setLoading(true);
+      if (!silent) setLoading(true);
 
       const token = localStorage.getItem('adminToken');
 
