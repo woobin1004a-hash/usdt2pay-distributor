@@ -2,7 +2,14 @@ import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import axios from 'axios';
 import { ArrowLeft, Plus, Trash2, Edit } from 'lucide-react';
+
 import { useLanguage, LanguageToggle } from '../components/AdminLayout';
+
+const toKST = (dateStr) => {
+  if (!dateStr) return 'N/A';
+  const utc = dateStr.includes('T') ? dateStr : dateStr.replace(' ', 'T') + 'Z';
+  return new Date(utc).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' });
+};
 
 export default function SiteCodes() {
   const { t } = useLanguage();
@@ -302,7 +309,7 @@ export default function SiteCodes() {
                     {siteCode.status}
                   </span>
                 </td>
-                <td>{new Date(siteCode.created_at).toLocaleString()}</td>
+                <td>{toKST(siteCode.created_at)}</td>
                 <td className="actions">
                   <button
                     onClick={() => handleEdit(siteCode)}

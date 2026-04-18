@@ -8,6 +8,12 @@ import { ArrowLeft, Filter, RefreshCw } from 'lucide-react';
 
 import { useLanguage, LanguageToggle } from '../components/AdminLayout';
 
+const toKST = (dateStr) => {
+  if (!dateStr) return 'N/A';
+  const utc = dateStr.includes('T') ? dateStr : dateStr.replace(' ', 'T') + 'Z';
+  return new Date(utc).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' });
+};
+
 
 
 export default function Sessions() {
@@ -410,7 +416,7 @@ export default function Sessions() {
 
                 </td>
 
-                <td>{new Date(session.created_at).toLocaleString('ko-KR', { timeZone: 'UTC' })}</td>
+                <td>{toKST(session.created_at)}</td>
 
                 <td className="actions">
 

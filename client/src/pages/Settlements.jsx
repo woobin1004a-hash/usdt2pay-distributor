@@ -8,6 +8,12 @@ import { ArrowLeft, RefreshCw, Wallet, Calendar, Filter, RotateCcw } from 'lucid
 
 import { useLanguage, LanguageToggle } from '../components/AdminLayout';
 
+const toKST = (dateStr) => {
+  if (!dateStr) return 'N/A';
+  const utc = dateStr.includes('T') ? dateStr : dateStr.replace(' ', 'T') + 'Z';
+  return new Date(utc).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' });
+};
+
 
 
 export default function Settlements() {
@@ -480,7 +486,7 @@ export default function Settlements() {
 
                 </td>
 
-                <td>{session.completed_at ? new Date(session.completed_at).toLocaleString() : 'N/A'}</td>
+                <td>{toKST(session.completed_at)}</td>
 
               </tr>
 

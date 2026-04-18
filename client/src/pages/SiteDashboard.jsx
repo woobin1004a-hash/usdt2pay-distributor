@@ -8,6 +8,12 @@ import { LogOut, ArrowLeft, RefreshCw, Wallet, BarChart3, Calendar, Filter, Rota
 
 import { useLanguage, LanguageToggle } from '../components/AdminLayout';
 
+const toKST = (dateStr) => {
+  if (!dateStr) return 'N/A';
+  const utc = dateStr.includes('T') ? dateStr : dateStr.replace(' ', 'T') + 'Z';
+  return new Date(utc).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' });
+};
+
 
 
 export default function SiteDashboard() {
@@ -772,7 +778,7 @@ export default function SiteDashboard() {
 
                 </td>
 
-                <td>{new Date(session.created_at).toLocaleString('ko-KR', { timeZone: 'UTC' })}</td>
+                <td>{toKST(session.created_at)}</td>
 
               </tr>
 
