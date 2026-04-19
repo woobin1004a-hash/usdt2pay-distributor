@@ -28,13 +28,14 @@ export default function Settlements() {
 
   const [autoRefresh, setAutoRefresh] = useState(true);
 
+  const today = new Date().toISOString().split('T')[0];
   const [filters, setFilters] = useState({
 
     siteCode: '',
 
-    startDate: '',
+    startDate: today,
 
-    endDate: ''
+    endDate: today
 
   });
 
