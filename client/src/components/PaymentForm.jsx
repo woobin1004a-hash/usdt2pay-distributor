@@ -46,7 +46,7 @@ export default function PaymentForm({ onSessionCreated, language = 'ko', transla
 
       try {
 
-        const response = await axios.get('/api/exchange-rate');
+        const response = await axios.get('api/exchange-rate');
 
         if (response.data.success) {
 
@@ -70,7 +70,7 @@ export default function PaymentForm({ onSessionCreated, language = 'ko', transla
 
       try {
 
-        const response = await axios.get('/api/site-info');
+        const response = await axios.get('api/site-info');
 
         if (response.data.success) {
 
@@ -256,9 +256,9 @@ export default function PaymentForm({ onSessionCreated, language = 'ko', transla
 
     try {
 
-      const requestUrl = '/api/external-payment/sessions';
+      const requestUrl = 'api/external-payment/sessions';
 
-      console.log('ìµì¢ ?ì²­ URL:', requestUrl);
+      console.log('최종 요청 URL:', requestUrl);
 
 
 
