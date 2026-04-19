@@ -84,7 +84,7 @@ export default function SiteDashboard() {
 
     return () => clearInterval(interval);
 
-  }, [autoRefresh]);
+  }, [autoRefresh, filters]);
 
 
 
