@@ -90,7 +90,7 @@ app.get('/api/exchange-rate', async (req, res) => {
 });
 
 const XTRADERS_API_KEY = process.env.XTRADERS_API_KEY;
-const XTRADERS_API_URL = process.env.XTRADERS_API_URL || 'https://api.xtraders.io';
+const XTRADERS_API_URL = (process.env.XTRADERS_API_URL || 'https://api.xtraders.io').replace(/\/$/, '');
 const DESTINATION_WALLET = process.env.DESTINATION_WALLET_ADDRESS;
 
 const sessions = new Map();
