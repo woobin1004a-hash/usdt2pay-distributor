@@ -2,7 +2,9 @@ const Database = require('better-sqlite3');
 const path = require('path');
 const fs = require('fs');
 
-const dbPath = path.join(__dirname, 'payment_new.db');
+const dbPath = process.env.NODE_ENV === 'test'
+  ? path.join(__dirname, 'payment_test.db')
+  : path.join(__dirname, 'payment_new.db');
 const db = new Database(dbPath);
 
 // Delete log file
