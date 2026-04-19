@@ -29,6 +29,8 @@ export default function SiteDashboard() {
 
   const [autoRefresh, setAutoRefresh] = useState(true);
 
+  const [itemsPerPage, setItemsPerPage] = useState(10);
+
   const today = new Date().toISOString().split('T')[0];
   const [filters, setFilters] = useState({
 
@@ -743,6 +745,28 @@ export default function SiteDashboard() {
 
       <div className="table-container">
 
+        <div className="table-header-actions">
+
+          <div className="items-per-page-selector">
+
+            <label>표시 개수:</label>
+
+            <select value={itemsPerPage} onChange={(e) => setItemsPerPage(parseInt(e.target.value))}>
+
+              <option value={10}>10</option>
+
+              <option value={20}>20</option>
+
+              <option value={50}>50</option>
+
+              <option value={100}>100</option>
+
+            </select>
+
+          </div>
+
+        </div>
+
         <table className="data-table">
 
           <thead>
@@ -765,7 +789,7 @@ export default function SiteDashboard() {
 
           <tbody>
 
-            {sessions.map((session) => (
+            {sessions.slice(0, itemsPerPage).map((session) => (
 
               <tr key={session.id}>
 
