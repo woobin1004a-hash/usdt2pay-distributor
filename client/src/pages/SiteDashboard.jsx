@@ -30,6 +30,7 @@ export default function SiteDashboard() {
   const [autoRefresh, setAutoRefresh] = useState(true);
 
   const [itemsPerPage, setItemsPerPage] = useState(10);
+  const [currentPage, setCurrentPage] = useState(1);
 
   const today = new Date().toISOString().split('T')[0];
   const [filters, setFilters] = useState({
@@ -751,7 +752,7 @@ export default function SiteDashboard() {
 
             <label>표시 개수:</label>
 
-            <select value={itemsPerPage} onChange={(e) => setItemsPerPage(parseInt(e.target.value))}>
+            <select value={itemsPerPage} onChange={(e) => { setItemsPerPage(parseInt(e.target.value)); setCurrentPage(1); }}>
 
               <option value={10}>10</option>
 
@@ -789,7 +790,7 @@ export default function SiteDashboard() {
 
           <tbody>
 
-            {sessions.slice(0, itemsPerPage).map((session) => (
+            {sessions.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage).map((session) => (
 
               <tr key={session.id}>
 
@@ -824,6 +825,28 @@ export default function SiteDashboard() {
           </tbody>
 
         </table>
+
+        {sessions.length > 0 && (
+          <div className="pagination">
+            <button
+              onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
+              disabled={currentPage === 1}
+              className="pagination-btn"
+            >
+              이전
+            </button>
+            <span className="pagination-info">
+              {currentPage} / {Math.ceil(sessions.length / itemsPerPage)} 페이지
+            </span>
+            <button
+              onClick={() => setCurrentPage(prev => Math.min(prev + 1, Math.ceil(sessions.length / itemsPerPage)))}
+              disabled={currentPage === Math.ceil(sessions.length / itemsPerPage)}
+              className="pagination-btn"
+            >
+              다음
+            </button>
+          </div>
+        )}
 
 
 
