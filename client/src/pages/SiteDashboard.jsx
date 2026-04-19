@@ -23,6 +23,7 @@ export default function SiteDashboard() {
   const navigate = useNavigate();
 
   const [sessions, setSessions] = useState([]);
+  const [allSessions, setAllSessions] = useState([]);
 
   const [loading, setLoading] = useState(true);
 
@@ -219,7 +220,10 @@ export default function SiteDashboard() {
 
       if (response.data.success) {
 
-        let filteredSessions = response.data.data;
+        const allSessionsData = response.data.data;
+        setAllSessions(allSessionsData);
+
+        let filteredSessions = allSessionsData;
 
 
 
@@ -463,7 +467,7 @@ export default function SiteDashboard() {
 
             <h3>이달 세션</h3>
 
-            <p className="stat-value">{sessions.filter(s => s.status === 'completed' && new Date(s.created_at).getMonth() === new Date().getMonth()).length}건</p>
+            <p className="stat-value">{allSessions.filter(s => s.status === 'completed' && new Date(s.created_at).getMonth() === new Date().getMonth()).length}건</p>
 
           </div>
 
@@ -483,9 +487,9 @@ export default function SiteDashboard() {
 
             <p className="stat-value">
 
-              {sessions.filter(s => s.status === 'completed' && new Date(s.created_at).getMonth() === new Date().getMonth()).reduce((sum, s) => sum + (s.fiat_amount || 0), 0).toLocaleString()} KRW
+              {allSessions.filter(s => s.status === 'completed' && new Date(s.created_at).getMonth() === new Date().getMonth()).reduce((sum, s) => sum + (s.fiat_amount || 0), 0).toLocaleString()} KRW
 
-              <span className="usdt-secondary"> ({sessions.filter(s => s.status === 'completed' && new Date(s.created_at).getMonth() === new Date().getMonth()).reduce((sum, s) => sum + s.amount, 0).toFixed(2)} USDT)</span>
+              <span className="usdt-secondary"> ({allSessions.filter(s => s.status === 'completed' && new Date(s.created_at).getMonth() === new Date().getMonth()).reduce((sum, s) => sum + s.amount, 0).toFixed(2)} USDT)</span>
 
             </p>
 
