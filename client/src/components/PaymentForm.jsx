@@ -4,6 +4,8 @@ import { CreditCard, Wallet, ArrowRight, X } from 'lucide-react';
 
 import axios from 'axios';
 
+const API_BASE_URL = window.location.origin;
+
 
 
 export default function PaymentForm({ onSessionCreated, language = 'ko', translations }) {
@@ -46,7 +48,7 @@ export default function PaymentForm({ onSessionCreated, language = 'ko', transla
 
       try {
 
-        const response = await axios.get('api/exchange-rate');
+        const response = await axios.get(`${API_BASE_URL}/api/exchange-rate`);
 
         if (response.data.success) {
 
@@ -70,7 +72,7 @@ export default function PaymentForm({ onSessionCreated, language = 'ko', transla
 
       try {
 
-        const response = await axios.get('api/site-info');
+        const response = await axios.get(`${API_BASE_URL}/api/site-info`);
 
         if (response.data.success) {
 
@@ -256,7 +258,7 @@ export default function PaymentForm({ onSessionCreated, language = 'ko', transla
 
     try {
 
-      const requestUrl = 'api/external-payment/sessions';
+      const requestUrl = `${API_BASE_URL}/api/external-payment/sessions`;
 
       console.log('최종 요청 URL:', requestUrl);
 

@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react';
 import { CheckCircle, Clock, XCircle, ExternalLink, RefreshCw, Copy, Check } from 'lucide-react';
 import axios from 'axios';
 
+const API_BASE_URL = window.location.origin;
+
 const STATUS_ICONS = {
   pending: <Clock size={48} className="status-icon pending" />,
   matched: <Clock size={48} className="status-icon matched" />,
@@ -21,7 +23,7 @@ export default function PaymentStatus({ sessionData, onReset, language = 'ko', t
   const fetchStatus = async () => {
     setLoading(true);
     try {
-      const response = await axios.get(`api/external-payment/sessions/${sessionData.sessionId}`);
+      const response = await axios.get(`${API_BASE_URL}/api/external-payment/sessions/${sessionData.sessionId}`);
       if (response.data.success) {
         console.log('Session status:', response.data.data.status);
         setStatus(prev => ({
@@ -70,7 +72,7 @@ export default function PaymentStatus({ sessionData, onReset, language = 'ko', t
 
   const handleManualComplete = async () => {
     try {
-      await axios.post(`api/external-payment/sessions/${sessionData.sessionId}/update-status`, {
+      await axios.post(`${API_BASE_URL}/api/external-payment/sessions/${sessionData.sessionId}/update-status`, {
         status: 'completed'
       });
       fetchStatus();
