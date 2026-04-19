@@ -146,9 +146,13 @@ export default function Settlements() {
 
         if (filters.startDate) {
 
+          const startDate = new Date(filters.startDate);
           filteredSessions = filteredSessions.filter(
 
-            session => new Date(session.completed_at) >= new Date(filters.startDate)
+            session => {
+              const sessionDate = session.completed_at.includes('T') ? new Date(session.completed_at) : new Date(session.completed_at.replace(' ', 'T') + 'Z');
+              return sessionDate >= startDate;
+            }
 
           );
 
@@ -158,9 +162,13 @@ export default function Settlements() {
 
         if (filters.endDate) {
 
+          const endDate = new Date(filters.endDate + 'T23:59:59');
           filteredSessions = filteredSessions.filter(
 
-            session => new Date(session.completed_at) <= new Date(filters.endDate + 'T23:59:59')
+            session => {
+              const sessionDate = session.completed_at.includes('T') ? new Date(session.completed_at) : new Date(session.completed_at.replace(' ', 'T') + 'Z');
+              return sessionDate <= endDate;
+            }
 
           );
 
