@@ -1563,7 +1563,7 @@
 .settlements-date-input-wrapper .date-icon {
   position: absolute;
   left: 0.75rem;
-  color: #667eea;
+  color: #ffffff;
   pointer-events: none;
 }
 
@@ -2268,7 +2268,7 @@
 .date-input-dark .input-icon {
   position: absolute;
   left: 0.75rem;
-  color: #818cf8;
+  color: #ffffff;
   pointer-events: none;
 }
 
