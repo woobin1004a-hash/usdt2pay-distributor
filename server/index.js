@@ -3,6 +3,7 @@ const cors = require('cors');
 const crypto = require('crypto');
 const fetch = require('node-fetch');
 const { v4: uuidv4 } = require('uuid');
+const path = require('path');
 require('dotenv').config();
 
 const db = require('./database');
@@ -18,6 +19,9 @@ app.use(cors({
 }));
 
 app.use(express.json());
+
+// Serve static files from client/dist
+app.use(express.static(path.join(__dirname, '../client/dist')));
 
 app.use('/api/admin', adminRouter);
 
@@ -616,6 +620,11 @@ function cleanupExpiredSessions() {
     console.error('Error cleaning up expired sessions:', error);
   }
 }
+
+// SPA fallback - serve index.html for all non-API routes
+app.get('*', (req, res) => {
+  res.sendFile(path.join(__dirname, '../client/dist/index.html'));
+});
 
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
