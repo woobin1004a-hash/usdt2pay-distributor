@@ -179,11 +179,16 @@ function assignWallet(siteCode, buyerName) {
 
 function getAllWallets() {
   const result = [];
-  // Transfer wallets (index 0, 1)
-  for (let i = 0; i <= 1; i++) {
+  // Master wallet: external private key takes priority over mnemonic index 0
+  if (process.env.MASTER_WALLET_PRIVATE_KEY) {
     try {
-      const w = getWalletByIndex(i);
-      result.push({ index: i, address: w.address, privateKey: w.privateKey, isTransferWallet: true });
+      const w = new ethers.Wallet(process.env.MASTER_WALLET_PRIVATE_KEY);
+      result.push({ index: 0, address: w.address, isTransferWallet: true, label: 'Master (External)' });
+    } catch (e) {}
+  } else {
+    try {
+      const w = getWalletByIndex(0);
+      result.push({ index: 0, address: w.address, isTransferWallet: true, label: 'Master (Mnemonic)' });
     } catch (e) {}
   }
   // Generated wallets
@@ -191,7 +196,7 @@ function getAllWallets() {
   for (const a of assignments) {
     try {
       const w = getWalletByIndex(a.wallet_index);
-      result.push({ index: a.wallet_index, address: w.address, privateKey: w.privateKey, isTransferWallet: false, siteCode: a.site_code, buyerName: a.buyer_name });
+      result.push({ index: a.wallet_index, address: w.address, isTransferWallet: false, siteCode: a.site_code, buyerName: a.buyer_name });
     } catch (e) {}
   }
   return result;
