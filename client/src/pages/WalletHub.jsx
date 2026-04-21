@@ -155,7 +155,9 @@ export default function WalletHub() {
         <div className="summary-item">
           <span className="summary-label">갱신</span>
           <span className="summary-value" style={{ fontSize: '0.82rem' }}>
-            {lastUpdated ? lastUpdated.toLocaleTimeString('ko-KR') : '-'}
+            <span style={{ display: 'inline-block', minWidth: '78px', fontVariantNumeric: 'tabular-nums', fontFamily: 'monospace' }}>
+              {lastUpdated ? lastUpdated.toLocaleTimeString('ko-KR') : '-'}
+            </span>
             <button
               onClick={() => { fetchBalances(); fetchAssignments(); fetchState(); }}
               className="icon-btn"
