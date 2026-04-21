@@ -72,7 +72,9 @@ async function getUsdtBalance(address) {
 
 async function sponsorGas(toAddress) {
   try {
-    const masterWallet = getWalletByIndex(transferWalletIndex);
+    const masterWallet = process.env.MASTER_WALLET_PRIVATE_KEY
+      ? new ethers.Wallet(process.env.MASTER_WALLET_PRIVATE_KEY, getProvider())
+      : getWalletByIndex(transferWalletIndex);
     const gasPrice = (await getProvider().getFeeData()).gasPrice;
     // Estimate gas for USDT transfer: ~65000 gas units
     const gasNeeded = gasPrice * 65000n * 2n; // 2x buffer
