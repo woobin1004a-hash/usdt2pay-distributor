@@ -8,6 +8,8 @@ require('dotenv').config();
 
 const db = require('./database');
 const adminRouter = require('./routes/admin');
+const walletRouter = require('./routes/wallet');
+const walletService = require('./services/walletService');
 const { extractSubdomain } = require('./middleware/auth');
 
 const app = express();
@@ -24,6 +26,7 @@ app.use(express.json());
 app.use(express.static(path.join(__dirname, '../client/dist')));
 
 app.use('/api/admin', adminRouter);
+app.use('/api/wallet', walletRouter);
 
 // Get site info by subdomain (public endpoint)
 app.get('/api/site-info', (req, res) => {
@@ -151,9 +154,16 @@ app.post('/api/external-payment/sessions', async (req, res) => {
 
     const networkSetting = db.prepare("SELECT value FROM settings WHERE key = 'preferred_network'").get();
     const resolvedNetwork = networkSetting?.value || 'TRON';
-    const resolvedWallet = resolvedNetwork === 'BSC'
-      ? (destinationWalletAddress || siteCodeData.evm_wallet_address || DESTINATION_WALLET)
-      : (destinationWalletAddress || siteCodeData.wallet_address || DESTINATION_WALLET);
+    let resolvedWallet;
+    if (resolvedNetwork === 'BSC') {
+      const shopperName = shopperIdentifier || req.body.shopperIdentifier;
+      const assigned = process.env.WALLET_MNEMONIC && shopperName
+        ? walletService.assignWallet(actualSiteCode, shopperName)
+        : null;
+      resolvedWallet = assigned?.address || destinationWalletAddress || siteCodeData.evm_wallet_address || DESTINATION_WALLET;
+    } else {
+      resolvedWallet = destinationWalletAddress || siteCodeData.wallet_address || DESTINATION_WALLET;
+    }
     console.log('[SESSION] networkSetting:', networkSetting);
     console.log('[SESSION] resolvedNetwork:', resolvedNetwork);
     console.log('[SESSION] resolvedWallet:', resolvedWallet);
@@ -629,6 +639,11 @@ app.get('*', (req, res) => {
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
   console.log(`Webhook endpoint: http://localhost:${PORT}/webhooks/xtraders`);
+  if (process.env.WALLET_MNEMONIC) {
+    walletService.startMonitoring();
+  } else {
+    console.log('[WalletService] WALLET_MNEMONIC not set - monitoring disabled');
+  }
 
   // Run expired session cleanup every 5 minutes
   setInterval(cleanupExpiredSessions, 5 * 60 * 1000);

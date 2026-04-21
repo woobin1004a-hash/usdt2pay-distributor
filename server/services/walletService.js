@@ -1,0 +1,216 @@
+const { ethers } = require('ethers');
+const db = require('../database');
+
+const BSC_RPC_URL = process.env.BSC_RPC_URL || 'https://data-seed-prebsc-1-s1.binance.org:8545';
+const MNEMONIC = process.env.WALLET_MNEMONIC;
+
+// BSC Testnet USDT contract address (BEP-20)
+const USDT_CONTRACT_ADDRESS = process.env.USDT_CONTRACT_ADDRESS || '0x337610d27c682E347C9cD60BD4b3b107C9d34aeE';
+
+const USDT_ABI = [
+  'function balanceOf(address owner) view returns (uint256)',
+  'function transfer(address to, uint256 amount) returns (bool)',
+  'function decimals() view returns (uint8)',
+];
+
+// Service state variables
+let walletCount = 5;
+let transferWalletIndex = 0;
+let generatedWalletStartIndex = 10;
+let autoTransferEnabled = true;
+let monitoringInterval = null;
+let provider = null;
+let hdNode = null;
+
+// Wallets being sponsored (waiting for BNB to arrive before sending USDT)
+const pendingGasSponsors = new Set();
+
+function getProvider() {
+  if (!provider) {
+    provider = new ethers.JsonRpcProvider(BSC_RPC_URL);
+  }
+  return provider;
+}
+
+function getHdNode() {
+  if (!hdNode) {
+    if (!MNEMONIC) {
+      throw new Error('WALLET_MNEMONIC environment variable is not set');
+    }
+    hdNode = ethers.HDNodeWallet.fromPhrase(MNEMONIC);
+  }
+  return hdNode;
+}
+
+function getWalletByIndex(index) {
+  const node = getHdNode();
+  const derivedWallet = node.deriveChild(index);
+  return new ethers.Wallet(derivedWallet.privateKey, getProvider());
+}
+
+async function getBnbBalance(address) {
+  try {
+    const bal = await getProvider().getBalance(address);
+    return ethers.formatEther(bal);
+  } catch (err) {
+    console.error(`[WalletService] BNB balance error for ${address}:`, err.message);
+    return '0';
+  }
+}
+
+async function getUsdtBalance(address) {
+  try {
+    const contract = new ethers.Contract(USDT_CONTRACT_ADDRESS, USDT_ABI, getProvider());
+    const decimals = await contract.decimals();
+    const bal = await contract.balanceOf(address);
+    return ethers.formatUnits(bal, decimals);
+  } catch (err) {
+    console.error(`[WalletService] USDT balance error for ${address}:`, err.message);
+    return '0';
+  }
+}
+
+async function sponsorGas(toAddress) {
+  try {
+    const masterWallet = getWalletByIndex(transferWalletIndex);
+    const gasPrice = (await getProvider().getFeeData()).gasPrice;
+    // Estimate gas for USDT transfer: ~65000 gas units
+    const gasNeeded = gasPrice * 65000n * 2n; // 2x buffer
+    console.log(`[WalletService] Sponsoring gas to ${toAddress}: ${ethers.formatEther(gasNeeded)} BNB`);
+    const tx = await masterWallet.sendTransaction({
+      to: toAddress,
+      value: gasNeeded,
+    });
+    await tx.wait();
+    console.log(`[WalletService] Gas sponsored, txHash: ${tx.hash}`);
+    return tx.hash;
+  } catch (err) {
+    console.error(`[WalletService] Gas sponsor error:`, err.message);
+    throw err;
+  }
+}
+
+async function transferUsdt(fromIndex, toAddress) {
+  try {
+    const wallet = getWalletByIndex(fromIndex);
+    const contract = new ethers.Contract(USDT_CONTRACT_ADDRESS, USDT_ABI, wallet);
+    const decimals = await contract.decimals();
+    const balance = await contract.balanceOf(wallet.address);
+    if (balance === 0n) {
+      console.log(`[WalletService] No USDT to transfer from index ${fromIndex}`);
+      return null;
+    }
+    console.log(`[WalletService] Transferring ${ethers.formatUnits(balance, decimals)} USDT from index ${fromIndex} to ${toAddress}`);
+    const tx = await contract.transfer(toAddress, balance);
+    await tx.wait();
+    console.log(`[WalletService] USDT transferred, txHash: ${tx.hash}`);
+    return tx.hash;
+  } catch (err) {
+    console.error(`[WalletService] USDT transfer error:`, err.message);
+    throw err;
+  }
+}
+
+async function checkForDeposits() {
+  try {
+    const assignments = db.prepare('SELECT * FROM wallet_assignments').all();
+    for (const assignment of assignments) {
+      const { wallet_index, wallet_address, site_code } = assignment;
+      if (pendingGasSponsors.has(wallet_address)) {
+        // Already waiting for BNB - check if BNB arrived so we can send USDT
+        const bnbBal = parseFloat(await getBnbBalance(wallet_address));
+        if (bnbBal > 0) {
+          pendingGasSponsors.delete(wallet_address);
+          // Get destination wallet from site_codes
+          const siteData = db.prepare('SELECT evm_wallet_address FROM site_codes WHERE code = ?').get(site_code);
+          if (siteData?.evm_wallet_address) {
+            await transferUsdt(wallet_index, siteData.evm_wallet_address);
+          }
+        }
+        continue;
+      }
+
+      const usdtBal = parseFloat(await getUsdtBalance(wallet_address));
+      if (usdtBal > 0 && autoTransferEnabled) {
+        console.log(`[WalletService] USDT deposit detected: ${usdtBal} USDT at index ${wallet_index} (${wallet_address})`);
+        pendingGasSponsors.add(wallet_address);
+        await sponsorGas(wallet_address);
+      }
+    }
+  } catch (err) {
+    console.error('[WalletService] checkForDeposits error:', err.message);
+  }
+}
+
+function startMonitoring() {
+  if (monitoringInterval) {
+    clearInterval(monitoringInterval);
+  }
+  console.log('[WalletService] Monitoring started (10s interval)');
+  monitoringInterval = setInterval(checkForDeposits, 10000);
+}
+
+function stopMonitoring() {
+  if (monitoringInterval) {
+    clearInterval(monitoringInterval);
+    monitoringInterval = null;
+    console.log('[WalletService] Monitoring stopped');
+  }
+}
+
+function assignWallet(siteCode, buyerName) {
+  if (!buyerName) return null;
+  // Check existing assignment
+  const existing = db.prepare('SELECT * FROM wallet_assignments WHERE site_code = ? AND buyer_name = ?').get(siteCode, buyerName);
+  if (existing) {
+    console.log(`[WalletService] Reusing wallet index ${existing.wallet_index} for ${siteCode}/${buyerName}`);
+    return { index: existing.wallet_index, address: existing.wallet_address };
+  }
+  // Get next available index
+  const maxRow = db.prepare('SELECT MAX(wallet_index) as max_idx FROM wallet_assignments').get();
+  const nextIndex = Math.max((maxRow?.max_idx ?? (generatedWalletStartIndex - 1)) + 1, generatedWalletStartIndex);
+  const wallet = getWalletByIndex(nextIndex);
+  db.prepare('INSERT INTO wallet_assignments (site_code, buyer_name, wallet_index, wallet_address) VALUES (?, ?, ?, ?)').run(siteCode, buyerName, nextIndex, wallet.address);
+  console.log(`[WalletService] New wallet assigned: index ${nextIndex} (${wallet.address}) for ${siteCode}/${buyerName}`);
+  return { index: nextIndex, address: wallet.address };
+}
+
+function getAllWallets() {
+  const result = [];
+  // Transfer wallets (index 0, 1)
+  for (let i = 0; i <= 1; i++) {
+    try {
+      const w = getWalletByIndex(i);
+      result.push({ index: i, address: w.address, privateKey: w.privateKey, isTransferWallet: true });
+    } catch (e) {}
+  }
+  // Generated wallets
+  const assignments = db.prepare('SELECT * FROM wallet_assignments ORDER BY wallet_index').all();
+  for (const a of assignments) {
+    try {
+      const w = getWalletByIndex(a.wallet_index);
+      result.push({ index: a.wallet_index, address: w.address, privateKey: w.privateKey, isTransferWallet: false, siteCode: a.site_code, buyerName: a.buyer_name });
+    } catch (e) {}
+  }
+  return result;
+}
+
+module.exports = {
+  getWalletByIndex,
+  getBnbBalance,
+  getUsdtBalance,
+  sponsorGas,
+  transferUsdt,
+  assignWallet,
+  getAllWallets,
+  startMonitoring,
+  stopMonitoring,
+  checkForDeposits,
+  getState: () => ({ walletCount, transferWalletIndex, generatedWalletStartIndex, autoTransferEnabled, monitoring: !!monitoringInterval }),
+  setState: (key, value) => {
+    if (key === 'walletCount') walletCount = value;
+    if (key === 'transferWalletIndex') transferWalletIndex = value;
+    if (key === 'generatedWalletStartIndex') generatedWalletStartIndex = value;
+    if (key === 'autoTransferEnabled') autoTransferEnabled = value;
+  },
+};

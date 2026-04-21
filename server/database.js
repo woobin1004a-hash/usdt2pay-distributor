@@ -107,9 +107,20 @@ db.exec(`
     value TEXT NOT NULL
   );
 
+  CREATE TABLE IF NOT EXISTS wallet_assignments (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    site_code TEXT NOT NULL,
+    buyer_name TEXT NOT NULL,
+    wallet_index INTEGER NOT NULL,
+    wallet_address TEXT NOT NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(site_code, buyer_name)
+  );
+
   CREATE INDEX IF NOT EXISTS idx_sessions_site_code ON payment_sessions(site_code);
   CREATE INDEX IF NOT EXISTS idx_sessions_status ON payment_sessions(status);
   CREATE INDEX IF NOT EXISTS idx_settlements_site_code ON settlements(site_code);
+  CREATE INDEX IF NOT EXISTS idx_wallet_assignments ON wallet_assignments(site_code, buyer_name);
 `);
 
 db.prepare("INSERT OR IGNORE INTO settings (key, value) VALUES ('preferred_network', 'TRON')").run();
