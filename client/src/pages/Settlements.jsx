@@ -28,7 +28,7 @@ export default function Settlements() {
 
   const [autoRefresh, setAutoRefresh] = useState(true);
 
-  const [itemsPerPage, setItemsPerPage] = useState(10);
+  const [itemsPerPage, setItemsPerPage] = useState(20);
   const [currentPage, setCurrentPage] = useState(1);
 
   const today = new Date().toISOString().split('T')[0];
@@ -348,9 +348,9 @@ export default function Settlements() {
 
             <select value={itemsPerPage} onChange={(e) => { setItemsPerPage(parseInt(e.target.value)); setCurrentPage(1); }}>
 
-              <option value={10}>10</option>
-
               <option value={20}>20</option>
+
+              <option value={30}>30</option>
 
               <option value={50}>50</option>
 
