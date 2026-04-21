@@ -234,7 +234,7 @@ export default function SiteDashboard() {
 
         if (filters.startDate) {
 
-          const startDate = new Date(filters.startDate);
+          const startDate = new Date(filters.startDate + 'T00:00:00+09:00');
           filteredSessions = filteredSessions.filter(
 
             session => {
@@ -250,7 +250,7 @@ export default function SiteDashboard() {
 
         if (filters.endDate) {
 
-          const endDate = new Date(filters.endDate + 'T23:59:59');
+          const endDate = new Date(filters.endDate + 'T23:59:59+09:00');
           filteredSessions = filteredSessions.filter(
 
             session => {
