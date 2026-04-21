@@ -189,7 +189,13 @@ app.post('/api/external-payment/sessions', async (req, res) => {
       body: JSON.stringify(sessionData)
     });
 
-    const data = await response.json();
+    const rawText = await response.text();
+    console.log('[XTraders] Response status:', response.status);
+    console.log('[XTraders] Response body (first 300):', rawText.substring(0, 300));
+    let data;
+    try { data = JSON.parse(rawText); } catch(e) {
+      return res.status(500).json({ success: false, message: `XTraders API 응답 오류 (${response.status}): ${rawText.substring(0, 200)}` });
+    }
 
     if (!response.ok) {
       return res.status(response.status).json({
