@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import axios from 'axios';
-import { LogOut, Wallet, RefreshCw, Activity, ToggleLeft, ToggleRight, ArrowLeft, Copy } from 'lucide-react';
+import { LogOut, Wallet, RefreshCw, Activity, ToggleLeft, ToggleRight, ArrowLeft, Copy, CheckCircle2, AlertTriangle, Zap } from 'lucide-react';
 import { useLanguage, LanguageToggle } from '../components/AdminLayout';
 
 export default function WalletHub() {
@@ -86,179 +86,189 @@ export default function WalletHub() {
   const getAssignment = (address) =>
     assignments.find(a => a.wallet_address?.toLowerCase() === address?.toLowerCase());
 
+  const bnbOk = masterWallet ? parseFloat(masterWallet.bnbBalance) >= 0.001 : false;
+  const totalUsdt = generatedWallets.reduce((s, w) => s + parseFloat(w.usdtBalance || 0), 0);
+  const walletsWithUsdt = generatedWallets.filter(w => parseFloat(w.usdtBalance) > 0).length;
+
   return (
     <div className="admin-container">
-      <nav className="admin-nav">
-        <div className="nav-brand">
-          <Wallet size={20} />
-          <span>WalletHub 모니터링</span>
-        </div>
-        <div className="nav-actions">
-          <LanguageToggle />
-          <Link to="/admin/dashboard" className="btn btn-ghost btn-sm">
-            <ArrowLeft size={16} /> 대시보드
+      {/* Header */}
+      <div className="admin-header">
+        <div className="header-left">
+          <Link to="/admin/dashboard" className="back-btn">
+            <ArrowLeft size={20} />
           </Link>
-          <button onClick={handleLogout} className="btn btn-ghost btn-sm">
-            <LogOut size={16} />
+          <h1>WalletHub 모니터링</h1>
+          <LanguageToggle />
+        </div>
+        <div className="header-right">
+          <button
+            className={`auto-refresh-btn ${autoRefresh ? 'active' : ''}`}
+            onClick={() => setAutoRefresh(v => !v)}
+          >
+            <RefreshCw size={16} className={balanceLoading ? 'spinning' : ''} />
+            {autoRefresh ? '자동갱신 ON' : '자동갱신 OFF'}
+          </button>
+          <button className="icon-btn logout" onClick={handleLogout} title="로그아웃">
+            <LogOut size={18} />
           </button>
         </div>
-      </nav>
+      </div>
 
-      <div className="admin-content">
-        {/* 상태 카드 */}
-        <div className="stats-grid" style={{ marginBottom: '1.5rem' }}>
-          <div className="stat-card">
-            <div className="stat-icon"><Activity size={20} /></div>
-            <div className="stat-info">
-              <div className="stat-label">모니터링 상태</div>
-              <div className="stat-value" style={{ color: state?.monitoring ? '#22c55e' : '#ef4444', fontSize: '1rem' }}>
-                {state?.monitoring ? '● 실행중' : '● 중지됨'}
-              </div>
-            </div>
+      {/* Summary stats */}
+      <div className="stats-summary-bar">
+        <div className="summary-item">
+          <span className="summary-label">모니터링</span>
+          <span className={`summary-value ${state?.monitoring ? 'status-active' : 'status-inactive'}`}>
+            {state?.monitoring ? '● 실행중' : '● 중지됨'}
+          </span>
+        </div>
+        <div className="summary-divider" />
+        <div className="summary-item">
+          <span className="summary-label">자동전송</span>
+          <button className="toggle-inline-btn" onClick={toggleAutoTransfer}>
+            {state?.autoTransferEnabled
+              ? <><ToggleRight size={18} className="toggle-on" /> ON</>
+              : <><ToggleLeft size={18} className="toggle-off" /> OFF</>}
+          </button>
+        </div>
+        <div className="summary-divider" />
+        <div className="summary-item">
+          <span className="summary-label">할당 지갑</span>
+          <span className="summary-value">{generatedWallets.length}개</span>
+        </div>
+        <div className="summary-divider" />
+        <div className="summary-item">
+          <span className="summary-label">입금 대기</span>
+          <span className="summary-value" style={{ color: walletsWithUsdt > 0 ? '#f59e0b' : undefined }}>
+            {walletsWithUsdt}개
+          </span>
+        </div>
+        <div className="summary-divider" />
+        <div className="summary-item">
+          <span className="summary-label">미전송 USDT</span>
+          <span className="summary-value" style={{ color: totalUsdt > 0 ? '#f59e0b' : undefined }}>
+            {totalUsdt.toFixed(2)}
+          </span>
+        </div>
+        <div className="summary-divider" />
+        <div className="summary-item">
+          <span className="summary-label">갱신</span>
+          <span className="summary-value" style={{ fontSize: '0.82rem' }}>
+            {lastUpdated ? lastUpdated.toLocaleTimeString('ko-KR') : '-'}
+            <button
+              onClick={() => { fetchBalances(); fetchAssignments(); fetchState(); }}
+              className="icon-btn"
+              style={{ marginLeft: '6px', padding: '2px 4px' }}
+              disabled={balanceLoading}
+              title="새로고침"
+            >
+              <RefreshCw size={13} className={balanceLoading ? 'spinning' : ''} />
+            </button>
+          </span>
+        </div>
+      </div>
+
+      {/* Master Wallet Banner */}
+      {masterWallet && (
+        <div className={`master-wallet-banner ${bnbOk ? 'banner-ok' : 'banner-warn'}`}>
+          <div className="banner-icon">
+            {bnbOk ? <CheckCircle2 size={18} /> : <AlertTriangle size={18} />}
           </div>
-
-          <div className="stat-card">
-            <div className="stat-icon"><ToggleRight size={20} /></div>
-            <div className="stat-info">
-              <div className="stat-label">자동 전송</div>
-              <div className="stat-value" style={{ fontSize: '1rem' }}>
-                <button onClick={toggleAutoTransfer} className="btn btn-ghost btn-sm" style={{ padding: '4px 8px', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                  {state?.autoTransferEnabled
-                    ? <><ToggleRight size={20} color="#22c55e" /> ON</>
-                    : <><ToggleLeft size={20} color="#94a3b8" /> OFF</>}
-                </button>
-              </div>
-            </div>
+          <div className="banner-content">
+            <span className="banner-label">마스터 지갑 (가스비)</span>
+            <span className="banner-address" title={masterWallet.address}>
+              {masterWallet.address.slice(0, 10)}...{masterWallet.address.slice(-8)}
+            </span>
+            <button onClick={() => copyAddress(masterWallet.address)} className="copy-btn-inline" title="주소 복사">
+              {copied === masterWallet.address ? <CheckCircle2 size={13} /> : <Copy size={13} />}
+            </button>
           </div>
-
-          <div className="stat-card">
-            <div className="stat-icon"><Wallet size={20} /></div>
-            <div className="stat-info">
-              <div className="stat-label">마스터 지갑 BNB</div>
-              <div className="stat-value" style={{ fontSize: '1rem', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                {masterWallet ? `${parseFloat(masterWallet.bnbBalance).toFixed(6)} BNB` : '-'}
-                {masterWallet && parseFloat(masterWallet.bnbBalance) < 0.001 && (
-                  <span style={{ color: '#ef4444', fontSize: '0.75rem' }}>⚠️ 부족</span>
-                )}
-              </div>
-            </div>
-          </div>
-
-          <div className="stat-card">
-            <div className="stat-icon"><RefreshCw size={14} /></div>
-            <div className="stat-info">
-              <div className="stat-label">마지막 갱신</div>
-              <div className="stat-value" style={{ fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
-                {lastUpdated ? lastUpdated.toLocaleTimeString('ko-KR') : '-'}
-                <button
-                  onClick={() => { fetchBalances(); fetchAssignments(); }}
-                  className="btn btn-ghost btn-sm"
-                  style={{ padding: '2px 6px' }}
-                  disabled={balanceLoading}
-                >
-                  <RefreshCw size={13} className={balanceLoading ? 'spin' : ''} />
-                </button>
-                <label style={{ fontSize: '0.75rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '3px' }}>
-                  <input type="checkbox" checked={autoRefresh} onChange={e => setAutoRefresh(e.target.checked)} />
-                  자동(10s)
-                </label>
-              </div>
-            </div>
+          <div className="banner-balance">
+            <Wallet size={14} />
+            <span style={{ fontWeight: 700 }}>{parseFloat(masterWallet.bnbBalance).toFixed(6)} BNB</span>
+            {!bnbOk && <span className="banner-warn-text">BNB 부족 — 충전 필요</span>}
           </div>
         </div>
+      )}
 
-        {/* 할당된 지갑 목록 */}
-        <div className="section-card">
-          <div className="section-header">
-            <h3>할당된 지갑 목록</h3>
-            <span className="badge">{generatedWallets.length}개</span>
-          </div>
-          {loading ? (
-            <div style={{ padding: '2rem', textAlign: 'center', color: '#94a3b8' }}>잔액 불러오는 중...</div>
-          ) : (
-            <div className="table-container">
-              <table className="data-table">
-                <thead>
-                  <tr>
-                    <th>인덱스</th>
-                    <th>사이트코드</th>
-                    <th>구매자명</th>
-                    <th>지갑주소</th>
-                    <th>BNB</th>
-                    <th>USDT 잔액</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {generatedWallets.length === 0 && (
-                    <tr>
-                      <td colSpan={6} style={{ textAlign: 'center', color: '#94a3b8', padding: '2rem' }}>
-                        할당된 지갑이 없습니다
-                      </td>
-                    </tr>
-                  )}
-                  {generatedWallets.map(w => {
-                    const assign = getAssignment(w.address);
-                    const hasUsdt = parseFloat(w.usdtBalance) > 0;
-                    return (
-                      <tr key={w.index} style={{ background: hasUsdt ? 'rgba(34,197,94,0.05)' : undefined }}>
-                        <td>#{w.index}</td>
-                        <td>{assign?.site_code || '-'}</td>
-                        <td>{assign?.buyer_name || '-'}</td>
-                        <td>
-                          <span style={{ fontFamily: 'monospace', fontSize: '0.78rem' }}>
-                            {w.address.slice(0, 8)}...{w.address.slice(-6)}
-                          </span>
-                          <button
-                            onClick={() => copyAddress(w.address)}
-                            className="btn btn-ghost btn-sm"
-                            style={{ padding: '2px 4px', marginLeft: '4px' }}
-                            title={w.address}
-                          >
-                            {copied === w.address ? '✓' : <Copy size={12} />}
-                          </button>
-                        </td>
-                        <td style={{ color: parseFloat(w.bnbBalance) > 0 ? '#22c55e' : '#94a3b8', fontFamily: 'monospace', fontSize: '0.82rem' }}>
-                          {parseFloat(w.bnbBalance).toFixed(6)}
-                        </td>
-                        <td style={{ fontWeight: hasUsdt ? 700 : 400, color: hasUsdt ? '#f59e0b' : '#94a3b8' }}>
-                          {parseFloat(w.usdtBalance).toFixed(2)}
-                          {hasUsdt && (
-                            <span style={{ marginLeft: '6px', fontSize: '0.75rem', color: '#f59e0b' }}>⚡입금됨</span>
-                          )}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </div>
-
-        {/* 마스터 지갑 상세 */}
-        {masterWallet && (
-          <div className="section-card" style={{ marginTop: '1rem' }}>
-            <div className="section-header"><h3>마스터 지갑 (가스비 공급용)</h3></div>
-            <div style={{ padding: '1rem', display: 'flex', gap: '2rem', flexWrap: 'wrap', alignItems: 'center' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <span style={{ color: '#94a3b8', fontSize: '0.85rem' }}>주소:</span>
-                <span style={{ fontFamily: 'monospace', fontSize: '0.85rem' }}>{masterWallet.address}</span>
-                <button onClick={() => copyAddress(masterWallet.address)} className="btn btn-ghost btn-sm" style={{ padding: '2px 4px' }}>
-                  {copied === masterWallet.address ? '✓' : <Copy size={12} />}
-                </button>
-              </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <span style={{ color: '#94a3b8', fontSize: '0.85rem' }}>BNB:</span>
-                <span style={{ fontWeight: 700, color: parseFloat(masterWallet.bnbBalance) >= 0.001 ? '#22c55e' : '#ef4444' }}>
-                  {parseFloat(masterWallet.bnbBalance).toFixed(6)} BNB
-                </span>
-                {parseFloat(masterWallet.bnbBalance) < 0.001 && (
-                  <span style={{ color: '#ef4444', fontSize: '0.8rem' }}>⚠️ 충전 필요</span>
-                )}
-              </div>
-            </div>
-          </div>
-        )}
+      {/* Wallet Table */}
+      <div className="table-container">
+        <table className="data-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>사이트코드</th>
+              <th>구매자명</th>
+              <th>지갑주소</th>
+              <th>BNB</th>
+              <th>USDT 잔액</th>
+              <th>상태</th>
+            </tr>
+          </thead>
+          <tbody>
+            {loading && (
+              <tr>
+                <td colSpan={7} style={{ textAlign: 'center', padding: '2.5rem', color: '#64748b' }}>
+                  <RefreshCw size={20} className="spinning" style={{ marginRight: '8px', verticalAlign: 'middle' }} />
+                  잔액 조회 중...
+                </td>
+              </tr>
+            )}
+            {!loading && generatedWallets.length === 0 && (
+              <tr>
+                <td colSpan={7} style={{ textAlign: 'center', padding: '2.5rem', color: '#64748b' }}>
+                  할당된 지갑이 없습니다. 세션을 생성하면 자동으로 지갑이 할당됩니다.
+                </td>
+              </tr>
+            )}
+            {generatedWallets.map(w => {
+              const assign = getAssignment(w.address);
+              const hasUsdt = parseFloat(w.usdtBalance) > 0;
+              const hasBnb = parseFloat(w.bnbBalance) > 0;
+              return (
+                <tr key={w.index} className={hasUsdt ? 'row-highlight' : ''}>
+                  <td style={{ color: '#64748b', fontSize: '0.85rem' }}>#{w.index}</td>
+                  <td>
+                    {assign?.site_code
+                      ? <span className="badge-site">{assign.site_code}</span>
+                      : <span style={{ color: '#64748b' }}>-</span>}
+                  </td>
+                  <td style={{ fontWeight: 500 }}>{assign?.buyer_name || '-'}</td>
+                  <td>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                      <span style={{ fontFamily: 'monospace', fontSize: '0.78rem', color: '#94a3b8' }}>
+                        {w.address.slice(0, 10)}...{w.address.slice(-8)}
+                      </span>
+                      <button
+                        onClick={() => copyAddress(w.address)}
+                        className="copy-btn-inline"
+                        title={w.address}
+                      >
+                        {copied === w.address ? <CheckCircle2 size={12} /> : <Copy size={12} />}
+                      </button>
+                    </div>
+                  </td>
+                  <td style={{ fontFamily: 'monospace', fontSize: '0.82rem', color: hasBnb ? '#22c55e' : '#64748b' }}>
+                    {parseFloat(w.bnbBalance).toFixed(6)}
+                  </td>
+                  <td style={{ fontWeight: hasUsdt ? 700 : 400, color: hasUsdt ? '#f59e0b' : '#64748b', fontFamily: 'monospace' }}>
+                    {parseFloat(w.usdtBalance).toFixed(2)}
+                  </td>
+                  <td>
+                    {hasUsdt ? (
+                      <span className="status-badge status-pending">
+                        <Zap size={12} /> 입금됨
+                      </span>
+                    ) : (
+                      <span className="status-badge status-waiting">대기중</span>
+                    )}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
       </div>
     </div>
   );
