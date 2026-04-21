@@ -5,7 +5,7 @@ const BSC_RPC_URL = process.env.BSC_RPC_URL || 'https://data-seed-prebsc-1-s1.bi
 const MNEMONIC = process.env.WALLET_MNEMONIC;
 
 // BSC Testnet USDT contract address (BEP-20)
-const USDT_CONTRACT_ADDRESS = ethers.getAddress((process.env.USDT_CONTRACT_ADDRESS || '0x337610d27c682E347C9cD60BD4b3b107C9d34aeE').toLowerCase());
+const USDT_CONTRACT_ADDRESS = ethers.getAddress((process.env.USDT_CONTRACT_ADDRESS || '0xC5e9e02A9Df870368D28dC71F50eb0e17A3a9F4c').toLowerCase());
 
 const USDT_ABI = [
   'function balanceOf(address owner) view returns (uint256)',
