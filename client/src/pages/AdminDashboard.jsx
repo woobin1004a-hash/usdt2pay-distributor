@@ -402,6 +402,26 @@ export default function AdminDashboard() {
 
         </Link>
 
+
+
+        <Link to="/admin/wallethub" className="nav-card">
+
+          <div className="nav-icon-wrapper" style={{ background: 'linear-gradient(135deg, #f59e0b, #d97706)' }}>
+
+            <Wallet size={32} />
+
+          </div>
+
+          <div className="nav-text">
+
+            <div className="nav-title">WalletHub</div>
+
+            <div className="nav-desc">BSC 지갑 모니터링 & 자동 전송</div>
+
+          </div>
+
+        </Link>
+
       </div>
 
 

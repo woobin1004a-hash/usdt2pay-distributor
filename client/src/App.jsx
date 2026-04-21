@@ -18,6 +18,8 @@ import Settlements from './pages/Settlements'
 
 import SiteDashboard from './pages/SiteDashboard'
 
+import WalletHub from './pages/WalletHub'
+
 import { LanguageProvider } from './components/AdminLayout'
 
 import { translations } from './translations'
@@ -203,6 +205,16 @@ function App() {
             <ProtectedRoute>
 
               <SiteDashboard />
+
+            </ProtectedRoute>
+
+          } />
+
+          <Route path="/admin/wallethub" element={
+
+            <ProtectedRoute>
+
+              <WalletHub />
 
             </ProtectedRoute>
 
