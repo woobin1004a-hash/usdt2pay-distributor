@@ -140,28 +140,51 @@ async function transferUsdt(fromIndex, toAddress) {
 async function checkForDeposits() {
   try {
     const assignments = db.prepare('SELECT * FROM wallet_assignments').all();
-    for (const assignment of assignments) {
-      const { wallet_index, wallet_address, site_code } = assignment;
-      if (pendingGasSponsors.has(wallet_address)) {
-        // Already waiting for BNB - check if BNB arrived so we can send USDT
-        const bnbBal = parseFloat(await getBnbBalance(wallet_address));
-        if (bnbBal > 0) {
-          pendingGasSponsors.delete(wallet_address);
-          // Get destination wallet from site_codes
-          const siteData = db.prepare('SELECT evm_wallet_address FROM site_codes WHERE code = ?').get(site_code);
-          if (siteData?.evm_wallet_address) {
-            await transferUsdt(wallet_index, siteData.evm_wallet_address);
-          }
-        }
-        continue;
-      }
+    if (assignments.length === 0) return;
 
-      const usdtBal = parseFloat(await getUsdtBalance(wallet_address));
-      if (usdtBal > 0 && autoTransferEnabled) {
-        console.log(`[WalletService] USDT deposit detected: ${usdtBal} USDT at index ${wallet_index} (${wallet_address})`);
-        pendingGasSponsors.add(wallet_address);
+    const CONCURRENCY = 20; // parallel RPC calls limit
+    const needsTransfer = [];   // wallets with USDT, need gas + transfer
+    const pendingWithBnb = [];  // wallets in pending that now have BNB
+
+    // Phase 1: Check all balances in parallel (read-only, safe to parallelize)
+    const checkBalance = async (assignment) => {
+      const { wallet_index, wallet_address, site_code } = assignment;
+      try {
+        if (pendingGasSponsors.has(wallet_address)) {
+          const bnbBal = parseFloat(await getBnbBalance(wallet_address));
+          if (bnbBal > 0) pendingWithBnb.push(assignment);
+          return;
+        }
+        const usdtBal = parseFloat(await getUsdtBalance(wallet_address));
+        if (usdtBal > 0 && autoTransferEnabled) {
+          needsTransfer.push({ ...assignment, usdtBal });
+        }
+      } catch (e) {
+        console.error(`[WalletService] Balance check error for ${wallet_address}:`, e.message);
+      }
+    };
+
+    for (let i = 0; i < assignments.length; i += CONCURRENCY) {
+      await Promise.all(assignments.slice(i, i + CONCURRENCY).map(checkBalance));
+    }
+
+    console.log(`[WalletService] Checked ${assignments.length} wallets — deposits: ${needsTransfer.length}, pending+BNB: ${pendingWithBnb.length}`);
+
+    // Phase 2: Process pending wallets that now have BNB (sequential — nonce safety)
+    for (const { wallet_index, wallet_address, site_code } of pendingWithBnb) {
+      pendingGasSponsors.delete(wallet_address);
+      const siteData = db.prepare('SELECT evm_wallet_address FROM site_codes WHERE code = ?').get(site_code);
+      if (siteData?.evm_wallet_address) {
+        await transferUsdt(wallet_index, siteData.evm_wallet_address);
+      }
+    }
+
+    // Phase 3: Gas sponsor + USDT transfer for new deposits (sequential — nonce safety)
+    for (const { wallet_index, wallet_address, site_code, usdtBal } of needsTransfer) {
+      console.log(`[WalletService] USDT deposit detected: ${usdtBal} USDT at index ${wallet_index} (${wallet_address})`);
+      pendingGasSponsors.add(wallet_address);
+      try {
         await sponsorGas(wallet_address);
-        // BNB tx already confirmed by tx.wait() — transfer immediately
         pendingGasSponsors.delete(wallet_address);
         const siteData = db.prepare('SELECT evm_wallet_address FROM site_codes WHERE code = ?').get(site_code);
         if (siteData?.evm_wallet_address) {
@@ -169,8 +192,12 @@ async function checkForDeposits() {
         } else {
           console.log(`[WalletService] No evm_wallet_address for site_code: ${site_code}`);
         }
+      } catch (e) {
+        console.error(`[WalletService] Transfer pipeline error for ${wallet_address}:`, e.message);
+        pendingGasSponsors.delete(wallet_address); // retry next cycle
       }
     }
+
   } catch (err) {
     console.error('[WalletService] checkForDeposits error:', err.message);
   }
