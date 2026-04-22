@@ -90,7 +90,16 @@ export default function WalletHub() {
   };
 
   const copyAddress = (addr) => {
-    navigator.clipboard.writeText(addr);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(addr);
+    } else {
+      const el = document.createElement('textarea');
+      el.value = addr;
+      document.body.appendChild(el);
+      el.select();
+      document.execCommand('copy');
+      document.body.removeChild(el);
+    }
     setCopied(addr);
     setTimeout(() => setCopied(''), 2000);
   };
