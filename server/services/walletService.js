@@ -1,11 +1,26 @@
 const { ethers } = require('ethers');
 const db = require('../database');
 
-const BSC_RPC_URL = process.env.BSC_RPC_URL || 'https://data-seed-prebsc-1-s1.binance.org:8545';
 const MNEMONIC = process.env.WALLET_MNEMONIC;
 
-// BSC Testnet USDT contract address (BEP-20)
-const USDT_CONTRACT_ADDRESS = ethers.getAddress((process.env.USDT_CONTRACT_ADDRESS || '0xC5e9e02A9Df870368D28dC71F50eb0e17A3a9F4c').toLowerCase());
+// Default values from env (can be overridden via DB settings)
+const DEFAULT_BSC_RPC_URL = process.env.BSC_RPC_URL || 'https://data-seed-prebsc-1-s1.binance.org:8545';
+const DEFAULT_USDT_ADDRESS = process.env.USDT_CONTRACT_ADDRESS || '0xC5e9e02A9Df870368D28dC71F50eb0e17A3a9F4c';
+
+// Initialize DB defaults if not set
+db.prepare("INSERT OR IGNORE INTO settings (key, value) VALUES ('bsc_rpc_url', ?)").run(DEFAULT_BSC_RPC_URL);
+db.prepare("INSERT OR IGNORE INTO settings (key, value) VALUES ('usdt_contract_address', ?)").run(DEFAULT_USDT_ADDRESS);
+
+function getSettingFromDb(key, fallback) {
+  try {
+    const row = db.prepare('SELECT value FROM settings WHERE key = ?').get(key);
+    return row ? row.value : fallback;
+  } catch (e) { return fallback; }
+}
+
+// Mutable runtime config (loaded from DB on startup)
+let BSC_RPC_URL = getSettingFromDb('bsc_rpc_url', DEFAULT_BSC_RPC_URL);
+let USDT_CONTRACT_ADDRESS = ethers.getAddress(getSettingFromDb('usdt_contract_address', DEFAULT_USDT_ADDRESS).toLowerCase());
 
 const USDT_ABI = [
   'function balanceOf(address owner) view returns (uint256)',
@@ -202,6 +217,28 @@ function getAllWallets() {
   return result;
 }
 
+function getNetworkSettings() {
+  return { bscRpcUrl: BSC_RPC_URL, usdtContractAddress: USDT_CONTRACT_ADDRESS };
+}
+
+function updateNetworkSettings({ bscRpcUrl, usdtContractAddress }) {
+  if (bscRpcUrl && bscRpcUrl !== BSC_RPC_URL) {
+    BSC_RPC_URL = bscRpcUrl;
+    db.prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('bsc_rpc_url', ?)").run(bscRpcUrl);
+    provider = null;
+    console.log(`[WalletService] BSC RPC URL updated: ${bscRpcUrl}`);
+  }
+  if (usdtContractAddress) {
+    const checksummed = ethers.getAddress(usdtContractAddress.toLowerCase());
+    if (checksummed !== USDT_CONTRACT_ADDRESS) {
+      USDT_CONTRACT_ADDRESS = checksummed;
+      db.prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('usdt_contract_address', ?)").run(checksummed);
+      console.log(`[WalletService] USDT contract address updated: ${checksummed}`);
+    }
+  }
+  return getNetworkSettings();
+}
+
 module.exports = {
   getWalletByIndex,
   getBnbBalance,
@@ -213,6 +250,8 @@ module.exports = {
   startMonitoring,
   stopMonitoring,
   checkForDeposits,
+  getNetworkSettings,
+  updateNetworkSettings,
   getState: () => ({ walletCount, transferWalletIndex, generatedWalletStartIndex, autoTransferEnabled, monitoring: !!monitoringInterval }),
   setState: (key, value) => {
     if (key === 'walletCount') walletCount = value;

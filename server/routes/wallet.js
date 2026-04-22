@@ -156,4 +156,23 @@ router.get('/state', (req, res) => {
   res.json(walletService.getState());
 });
 
+// GET /api/wallet/network-settings
+router.get('/network-settings', (req, res) => {
+  res.json(walletService.getNetworkSettings());
+});
+
+// POST /api/wallet/network-settings { bscRpcUrl, usdtContractAddress }
+router.post('/network-settings', (req, res) => {
+  try {
+    const { bscRpcUrl, usdtContractAddress } = req.body;
+    if (!bscRpcUrl && !usdtContractAddress) {
+      return res.status(400).json({ error: 'At least one field required' });
+    }
+    const updated = walletService.updateNetworkSettings({ bscRpcUrl, usdtContractAddress });
+    res.json({ success: true, ...updated });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 module.exports = router;

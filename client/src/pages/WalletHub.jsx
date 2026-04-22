@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import axios from 'axios';
-import { LogOut, Wallet, RefreshCw, Activity, ToggleLeft, ToggleRight, ArrowLeft, Copy, CheckCircle2, AlertTriangle, Zap } from 'lucide-react';
+import { LogOut, Wallet, RefreshCw, Activity, ToggleLeft, ToggleRight, ArrowLeft, Copy, CheckCircle2, AlertTriangle, Zap, Settings, Save } from 'lucide-react';
 import { useLanguage, LanguageToggle } from '../components/AdminLayout';
 
 export default function WalletHub() {
@@ -16,6 +16,11 @@ export default function WalletHub() {
   const [autoRefresh, setAutoRefresh] = useState(true);
   const [lastUpdated, setLastUpdated] = useState(null);
   const [copied, setCopied] = useState('');
+  const [netSettings, setNetSettings] = useState({ bscRpcUrl: '', usdtContractAddress: '' });
+  const [netForm, setNetForm] = useState({ bscRpcUrl: '', usdtContractAddress: '' });
+  const [netSaving, setNetSaving] = useState(false);
+  const [netMsg, setNetMsg] = useState('');
+  const [showSettings, setShowSettings] = useState(false);
 
   const token = localStorage.getItem('adminToken');
   const headers = { Authorization: `Bearer ${token}` };
@@ -23,6 +28,31 @@ export default function WalletHub() {
   const handleLogout = () => {
     localStorage.removeItem('adminToken');
     navigate('/admin/login');
+  };
+
+  const fetchNetworkSettings = useCallback(async () => {
+    try {
+      const res = await axios.get('/api/wallet/network-settings', { headers });
+      setNetSettings(res.data);
+      setNetForm(res.data);
+    } catch (e) {}
+  }, []);
+
+  const saveNetworkSettings = async () => {
+    setNetSaving(true);
+    setNetMsg('');
+    try {
+      const res = await axios.post('/api/wallet/network-settings', netForm, { headers });
+      if (res.data.success) {
+        setNetSettings({ bscRpcUrl: res.data.bscRpcUrl, usdtContractAddress: res.data.usdtContractAddress });
+        setNetMsg('✅ 저장 완료 — 즉시 적용됨');
+      }
+    } catch (e) {
+      setNetMsg('❌ 저장 실패: ' + (e.response?.data?.error || e.message));
+    } finally {
+      setNetSaving(false);
+      setTimeout(() => setNetMsg(''), 4000);
+    }
   };
 
   const fetchState = useCallback(async () => {
@@ -69,6 +99,7 @@ export default function WalletHub() {
     fetchState();
     fetchAssignments();
     fetchBalances();
+    fetchNetworkSettings();
   }, []);
 
   useEffect(() => {
@@ -193,6 +224,54 @@ export default function WalletHub() {
           </div>
         </div>
       )}
+
+      {/* Network Settings Panel */}
+      <div className="filter-bar" style={{ alignItems: 'flex-start', flexWrap: 'wrap', gap: '1rem', cursor: 'default' }}>
+        <button
+          className="filter-btn"
+          onClick={() => setShowSettings(v => !v)}
+          style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
+        >
+          <Settings size={15} />
+          네트워크 설정 {showSettings ? '▲' : '▼'}
+        </button>
+        {showSettings && (
+          <>
+            <div className="filter-group" style={{ flex: 2, minWidth: '260px' }}>
+              <label>BSC RPC URL</label>
+              <input
+                type="text"
+                value={netForm.bscRpcUrl}
+                onChange={e => setNetForm(f => ({ ...f, bscRpcUrl: e.target.value }))}
+                placeholder="https://..."
+                style={{ width: '100%', fontFamily: 'monospace', fontSize: '0.82rem' }}
+              />
+            </div>
+            <div className="filter-group" style={{ flex: 2, minWidth: '260px' }}>
+              <label>USDT 계약주소</label>
+              <input
+                type="text"
+                value={netForm.usdtContractAddress}
+                onChange={e => setNetForm(f => ({ ...f, usdtContractAddress: e.target.value }))}
+                placeholder="0x..."
+                style={{ width: '100%', fontFamily: 'monospace', fontSize: '0.82rem' }}
+              />
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', justifyContent: 'flex-end' }}>
+              <button
+                className="filter-btn"
+                onClick={saveNetworkSettings}
+                disabled={netSaving}
+                style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
+              >
+                <Save size={14} />
+                {netSaving ? '저장 중...' : '저장'}
+              </button>
+              {netMsg && <span style={{ fontSize: '0.8rem', color: netMsg.startsWith('✅') ? '#22c55e' : '#f87171' }}>{netMsg}</span>}
+            </div>
+          </>
+        )}
+      </div>
 
       {/* Wallet Table */}
       <div className="table-container">
