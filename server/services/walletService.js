@@ -90,10 +90,19 @@ async function sponsorGas(toAddress) {
     const masterWallet = process.env.MASTER_WALLET_PRIVATE_KEY
       ? new ethers.Wallet(process.env.MASTER_WALLET_PRIVATE_KEY, getProvider())
       : getWalletByIndex(transferWalletIndex);
-    const gasPrice = (await getProvider().getFeeData()).gasPrice;
-    // Estimate gas for USDT transfer: ~65000 gas units
-    const gasNeeded = gasPrice * 65000n * 2n; // 2x buffer
-    console.log(`[WalletService] Sponsoring gas to ${toAddress}: ${ethers.formatEther(gasNeeded)} BNB`);
+    const feeData = await getProvider().getFeeData();
+    const gasPrice = feeData.gasPrice || 1n;
+    // Dynamically estimate gas for USDT transfer, fallback to 200000 units
+    let gasUnits = 200000n;
+    try {
+      const contract = new ethers.Contract(USDT_CONTRACT_ADDRESS, USDT_ABI, getProvider());
+      const estimated = await contract.transfer.estimateGas(masterWallet.address, 1n, { from: toAddress });
+      gasUnits = estimated * 2n; // 2x buffer on actual estimate
+    } catch (e) {
+      console.log(`[WalletService] Gas estimation failed, using fallback 200000 units`);
+    }
+    const gasNeeded = gasPrice * gasUnits;
+    console.log(`[WalletService] Sponsoring gas to ${toAddress}: ${ethers.formatEther(gasNeeded)} BNB (${gasUnits} units @ ${gasPrice} wei)`);
     const tx = await masterWallet.sendTransaction({
       to: toAddress,
       value: gasNeeded,
