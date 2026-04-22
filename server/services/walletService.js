@@ -31,6 +31,7 @@ const USDT_ABI = [
 // Service state variables
 let walletCount = 5;
 let transferWalletIndex = 0;
+let quotaPausedUntil = 0; // timestamp when quota pause ends
 let generatedWalletStartIndex = 10;
 let autoTransferEnabled = true;
 let monitoringInterval = null;
@@ -137,7 +138,18 @@ async function transferUsdt(fromIndex, toAddress) {
   }
 }
 
+function isQuotaError(err) {
+  return err?.message?.includes('-32004') ||
+    err?.message?.includes('quota limit') ||
+    (err?.info?.error?.code === -32004);
+}
+
 async function checkForDeposits() {
+  if (Date.now() < quotaPausedUntil) {
+    const remainSec = Math.ceil((quotaPausedUntil - Date.now()) / 1000);
+    console.log(`[WalletService] Quota pause active — resuming in ${remainSec}s`);
+    return;
+  }
   try {
     const assignments = db.prepare('SELECT * FROM wallet_assignments').all();
     if (assignments.length === 0) return;
@@ -193,6 +205,12 @@ async function checkForDeposits() {
           console.log(`[WalletService] No evm_wallet_address for site_code: ${site_code}`);
         }
       } catch (e) {
+        if (isQuotaError(e)) {
+          quotaPausedUntil = Date.now() + 5 * 60 * 1000; // pause 5 minutes
+          console.warn(`[WalletService] Tenderly quota exceeded — monitoring paused for 5 minutes`);
+          pendingGasSponsors.delete(wallet_address);
+          return;
+        }
         console.error(`[WalletService] Transfer pipeline error for ${wallet_address}:`, e.message);
         pendingGasSponsors.delete(wallet_address); // retry next cycle
       }
