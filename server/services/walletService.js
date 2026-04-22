@@ -161,6 +161,14 @@ async function checkForDeposits() {
         console.log(`[WalletService] USDT deposit detected: ${usdtBal} USDT at index ${wallet_index} (${wallet_address})`);
         pendingGasSponsors.add(wallet_address);
         await sponsorGas(wallet_address);
+        // BNB tx already confirmed by tx.wait() — transfer immediately
+        pendingGasSponsors.delete(wallet_address);
+        const siteData = db.prepare('SELECT evm_wallet_address FROM site_codes WHERE code = ?').get(site_code);
+        if (siteData?.evm_wallet_address) {
+          await transferUsdt(wallet_index, siteData.evm_wallet_address);
+        } else {
+          console.log(`[WalletService] No evm_wallet_address for site_code: ${site_code}`);
+        }
       }
     }
   } catch (err) {
