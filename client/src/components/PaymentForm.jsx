@@ -5,6 +5,8 @@ import { CreditCard, Wallet, ArrowRight, X } from 'lucide-react';
 import axios from 'axios';
 
 const API_BASE_URL = window.location.origin;
+const SITE_PARAM = new URLSearchParams(window.location.search).get('site');
+const SITE_QUERY = SITE_PARAM ? `?site=${SITE_PARAM}` : '';
 
 
 
@@ -72,7 +74,7 @@ export default function PaymentForm({ onSessionCreated, language = 'ko', transla
 
       try {
 
-        const response = await axios.get(`${API_BASE_URL}/api/site-info`);
+        const response = await axios.get(`${API_BASE_URL}/api/site-info${SITE_QUERY}`);
 
         if (response.data.success) {
 
@@ -258,7 +260,7 @@ export default function PaymentForm({ onSessionCreated, language = 'ko', transla
 
     try {
 
-      const requestUrl = `${API_BASE_URL}/api/external-payment/sessions`;
+      const requestUrl = `${API_BASE_URL}/api/external-payment/sessions${SITE_QUERY}`;
 
       console.log('최종 요청 URL:', requestUrl);
 
@@ -276,7 +278,9 @@ export default function PaymentForm({ onSessionCreated, language = 'ko', transla
 
         shopperIdentifier: formData.shopperIdentifier || undefined,
 
-        preferredNetwork: formData.preferredNetwork
+        preferredNetwork: formData.preferredNetwork,
+
+        ...(SITE_PARAM ? { siteCode: SITE_PARAM } : {})
 
       };
 

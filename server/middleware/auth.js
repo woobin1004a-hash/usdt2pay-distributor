@@ -25,6 +25,9 @@ function authMiddleware(req, res, next) {
 }
 
 function extractSubdomain(req) {
+  // Query param takes priority: ?site=theside
+  if (req.query && req.query.site) return req.query.site;
+
   const host = req.headers.host;
   if (!host) return null;
 
