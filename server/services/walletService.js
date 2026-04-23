@@ -138,6 +138,31 @@ async function transferUsdt(fromIndex, toAddress) {
   }
 }
 
+async function sweepBnb(fromIndex) {
+  try {
+    const wallet = getWalletByIndex(fromIndex);
+    const balance = await getProvider().getBalance(wallet.address);
+    if (balance === 0n) return;
+    const feeData = await getProvider().getFeeData();
+    const gasPrice = feeData.gasPrice || 1n;
+    const gasLimit = 21000n;
+    const gasCost = gasPrice * gasLimit;
+    const sendAmount = balance - gasCost;
+    if (sendAmount <= 0n) {
+      console.log(`[WalletService] BNB too low to sweep at index ${fromIndex}`);
+      return;
+    }
+    const masterAddress = process.env.MASTER_WALLET_PRIVATE_KEY
+      ? new ethers.Wallet(process.env.MASTER_WALLET_PRIVATE_KEY).address
+      : getWalletByIndex(transferWalletIndex).address;
+    const tx = await wallet.sendTransaction({ to: masterAddress, value: sendAmount, gasLimit, gasPrice });
+    await tx.wait();
+    console.log(`[WalletService] BNB swept from index ${fromIndex}: ${ethers.formatEther(sendAmount)} BNB returned to master, txHash: ${tx.hash}`);
+  } catch (err) {
+    console.error(`[WalletService] BNB sweep error for index ${fromIndex}:`, err.message);
+  }
+}
+
 function isQuotaError(err) {
   return err?.message?.includes('-32004') ||
     err?.message?.includes('quota limit') ||
@@ -201,6 +226,7 @@ async function checkForDeposits() {
         const siteData = db.prepare('SELECT evm_wallet_address FROM site_codes WHERE code = ?').get(site_code);
         if (siteData?.evm_wallet_address) {
           await transferUsdt(wallet_index, siteData.evm_wallet_address);
+          await sweepBnb(wallet_index);
         } else {
           console.log(`[WalletService] No evm_wallet_address for site_code: ${site_code}`);
         }
