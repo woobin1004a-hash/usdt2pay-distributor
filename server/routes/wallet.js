@@ -175,4 +175,14 @@ router.post('/network-settings', (req, res) => {
   }
 });
 
+// POST /api/wallet/sweep-bnb — sweep all leftover BNB from generated wallets back to master
+router.post('/sweep-bnb', async (req, res) => {
+  try {
+    const result = await walletService.sweepAllBnb();
+    res.json({ success: true, ...result });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 module.exports = router;

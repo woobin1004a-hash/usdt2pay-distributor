@@ -305,6 +305,39 @@ function getAllWallets() {
   return result;
 }
 
+async function sweepAllBnb() {
+  const assignments = db.prepare('SELECT wallet_index, wallet_address FROM wallet_assignments').all();
+  const masterAddress = process.env.MASTER_WALLET_PRIVATE_KEY
+    ? new ethers.Wallet(process.env.MASTER_WALLET_PRIVATE_KEY).address
+    : getWalletByIndex(transferWalletIndex).address;
+  let swept = 0;
+  let totalSwept = 0n;
+  const results = [];
+  for (const { wallet_index, wallet_address } of assignments) {
+    try {
+      const balance = await getProvider().getBalance(wallet_address);
+      if (balance === 0n) { results.push({ wallet_address, status: 'skip', reason: 'zero balance' }); continue; }
+      const feeData = await getProvider().getFeeData();
+      const gasPrice = feeData.gasPrice || 1n;
+      const gasLimit = 21000n;
+      const sendAmount = balance - gasPrice * gasLimit;
+      if (sendAmount <= 0n) { results.push({ wallet_address, status: 'skip', reason: 'too low' }); continue; }
+      const wallet = getWalletByIndex(wallet_index);
+      const tx = await wallet.sendTransaction({ to: masterAddress, value: sendAmount, gasLimit, gasPrice });
+      await tx.wait();
+      swept++;
+      totalSwept += sendAmount;
+      console.log(`[WalletService] SweepAll: ${ethers.formatEther(sendAmount)} BNB from index ${wallet_index}, txHash: ${tx.hash}`);
+      results.push({ wallet_address, status: 'swept', amount: ethers.formatEther(sendAmount), txHash: tx.hash });
+    } catch (err) {
+      console.error(`[WalletService] SweepAll error for index ${wallet_index}:`, err.message);
+      results.push({ wallet_address, status: 'error', reason: err.message });
+    }
+  }
+  console.log(`[WalletService] SweepAll complete: ${swept} wallets, ${ethers.formatEther(totalSwept)} BNB total`);
+  return { swept, totalSwept: ethers.formatEther(totalSwept), results };
+}
+
 function getNetworkSettings() {
   return { bscRpcUrl: BSC_RPC_URL, usdtContractAddress: USDT_CONTRACT_ADDRESS };
 }
@@ -338,6 +371,7 @@ module.exports = {
   startMonitoring,
   stopMonitoring,
   checkForDeposits,
+  sweepAllBnb,
   getNetworkSettings,
   updateNetworkSettings,
   getState: () => ({ walletCount, transferWalletIndex, generatedWalletStartIndex, autoTransferEnabled, monitoring: !!monitoringInterval }),

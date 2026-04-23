@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import axios from 'axios';
-import { LogOut, Wallet, RefreshCw, Activity, ToggleLeft, ToggleRight, ArrowLeft, Copy, CheckCircle2, AlertTriangle, Zap, Settings, Save } from 'lucide-react';
+import { LogOut, Wallet, RefreshCw, Activity, ToggleLeft, ToggleRight, ArrowLeft, Copy, CheckCircle2, AlertTriangle, Zap, Settings, Save, ArrowDownToLine } from 'lucide-react';
 import { useLanguage, LanguageToggle } from '../components/AdminLayout';
 
 export default function WalletHub() {
@@ -21,6 +21,8 @@ export default function WalletHub() {
   const [netSaving, setNetSaving] = useState(false);
   const [netMsg, setNetMsg] = useState('');
   const [showSettings, setShowSettings] = useState(false);
+  const [sweeping, setSweeping] = useState(false);
+  const [sweepResult, setSweepResult] = useState('');
 
   const token = localStorage.getItem('adminToken');
   const headers = { Authorization: `Bearer ${token}` };
@@ -81,6 +83,24 @@ export default function WalletHub() {
       setLoading(false);
     }
   }, []);
+
+  const sweepBnb = async () => {
+    if (!window.confirm('모든 생성 지갑의 잔여 BNB를 마스터 지갑으로 회수합니다. 계속하시겠습니까?')) return;
+    setSweeping(true);
+    setSweepResult('');
+    try {
+      const res = await axios.post('/api/wallet/sweep-bnb', {}, { headers });
+      if (res.data.success) {
+        setSweepResult(`✅ 완료: ${res.data.swept}개 지갑, ${parseFloat(res.data.totalSwept).toFixed(8)} BNB 회수`);
+        fetchBalances();
+      }
+    } catch (e) {
+      setSweepResult('❌ 실패: ' + (e.response?.data?.error || e.message));
+    } finally {
+      setSweeping(false);
+      setTimeout(() => setSweepResult(''), 6000);
+    }
+  };
 
   const toggleAutoTransfer = async () => {
     if (!state) return;
@@ -149,6 +169,17 @@ export default function WalletHub() {
             <RefreshCw size={16} className={balanceLoading ? 'spinning' : ''} />
             {autoRefresh ? '자동갱신 ON' : '자동갱신 OFF'}
           </button>
+          <button
+            className="filter-btn"
+            onClick={sweepBnb}
+            disabled={sweeping}
+            title="생성 지갑 잔여 BNB → 마스터 회수"
+            style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.82rem' }}
+          >
+            <ArrowDownToLine size={15} />
+            {sweeping ? '회수 중...' : '잔여 BNB 회수'}
+          </button>
+          {sweepResult && <span style={{ fontSize: '0.8rem', color: sweepResult.startsWith('✅') ? '#22c55e' : '#f87171' }}>{sweepResult}</span>}
           <button className="icon-btn logout" onClick={handleLogout} title="로그아웃">
             <LogOut size={18} />
           </button>
