@@ -1,0 +1,341 @@
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from 'react';
+
+export type Language = 'en' | 'ko';
+
+const LANGUAGE_STORAGE_KEY = 'partner-wallet-portal:language';
+
+export const LANGUAGE_OPTIONS: Array<{ value: Language; label: string }> = [
+  { value: 'en', label: 'English' },
+  { value: 'ko', label: '한국어' },
+];
+
+const messages = {
+  en: {
+    'action.balance': 'Balance',
+    'action.continueToPayment': 'Continue to payment',
+    'action.copyPrivateKey': 'Copy private key',
+    'action.createSession': 'Create session',
+    'action.createSite': 'Create site',
+    'action.exportPrivateKey': 'Export private key',
+    'action.loading': 'Loading',
+    'action.logout': 'Logout',
+    'action.openPaymentPage': 'Open payment page',
+    'action.random': 'Random',
+    'action.randomAll': 'Random all',
+    'action.refresh': 'Refresh',
+    'action.revealKey': 'Reveal key',
+    'action.revealing': 'Revealing',
+    'action.retry': 'Retry',
+    'action.saveWallets': 'Save wallets',
+    'action.signIn': 'Sign in',
+    'aria.nextPage': 'Next page',
+    'aria.previousPage': 'Previous page',
+    'auth.admin': 'Admin',
+    'auth.password': 'Password',
+    'auth.site': 'Site',
+    'auth.username': 'Username',
+    'empty.sessions': 'No sessions found.',
+    'empty.settlements': 'No settlement records found.',
+    'empty.walletAssignments': 'No wallet assignments found.',
+    'error.balanceLookupFailed': 'Balance lookup failed',
+    'error.failedToLoadData': 'Failed to load data',
+    'error.failedToRefreshSessions': 'Failed to refresh sessions',
+    'error.failedToRefreshSettlements': 'Failed to refresh settlements',
+    'error.failedToRefreshWallets': 'Failed to refresh wallets',
+    'error.loginFailed': 'Login failed',
+    'error.paymentLinkUnavailable': 'Payment link is unavailable',
+    'error.privateKeyExportFailed': 'Private key export failed',
+    'error.sessionCreationFailed': 'Session creation failed',
+    'error.sessionNotFound': 'Session not found',
+    'error.settlementRetryFailed': 'Settlement retry failed',
+    'error.siteCreationFailed': 'Site creation failed',
+    'error.walletUpdateFailed': 'Wallet update failed',
+    'field.amount': 'Amount',
+    'field.buyer': 'Buyer',
+    'field.defaultNetwork': 'Default network',
+    'field.destination': 'Destination',
+    'field.email': 'Email',
+    'field.evmBscWallet': 'EVM/BSC wallet',
+    'field.forwardTx': 'Forward TX',
+    'field.forwarding': 'Forwarding',
+    'field.incomingTx': 'Incoming TX',
+    'field.index': 'Index',
+    'field.initialPassword': 'Initial password',
+    'field.krwAmount': 'KRW amount',
+    'field.login': 'Login',
+    'field.loginId': 'Login ID',
+    'field.network': 'Network',
+    'field.order': 'Order',
+    'field.orderReference': 'Order reference',
+    'field.partnerName': 'Partner name',
+    'field.paymentLink': 'Payment link',
+    'field.randomize': 'Randomize {label}',
+    'field.rows': 'Rows',
+    'field.senderName': 'Sender name',
+    'field.shopperIdentifier': 'Shopper identifier',
+    'field.site': 'Site',
+    'field.siteCode': 'Site code',
+    'field.status': 'Status',
+    'field.tronWallet': 'TRON wallet',
+    'field.txHash': 'TX hash',
+    'field.usdtAmount': 'USDT amount',
+    'field.walletAddressConfirm': 'Paste wallet address to confirm',
+    'field.walletTools': 'Wallet tools',
+    'language.label': 'Language',
+    'metric.completed': 'Completed',
+    'metric.inProgress': 'In progress',
+    'metric.mySite': 'My site',
+    'metric.partners': 'Partners',
+    'metric.sessions': 'Sessions',
+    'metric.thisMonth': 'This month',
+    'metric.today': 'Today',
+    'page.loadingPaymentLink': 'Loading payment link',
+    'page.loadingPaymentStatus': 'Loading payment status',
+    'page.operationsConsole': 'Operations console',
+    'page.partnerConsole': 'Partner console',
+    'page.paymentLinkUnavailable': 'Payment link unavailable',
+    'page.paymentStatusUnavailable': 'Payment status unavailable',
+    'pagination.page': 'Page {page} of {totalPages}',
+    'pagination.range': '{start}-{end} of {total}',
+    'panel.allSessions': 'All sessions',
+    'panel.createSession': 'Create session',
+    'panel.createSessionDescription': 'Create a checkout session and assign a destination wallet.',
+    'panel.mySessions': 'My sessions',
+    'panel.myWalletHub': 'My WalletHub',
+    'panel.partnerSites': 'Partner sites',
+    'panel.partnerSitesDescription': 'Create accounts, copy payment links, and control active status.',
+    'panel.paymentLink': 'Payment link',
+    'panel.sessionsDescription': 'Status, destination wallet, payment URL, and transaction evidence.',
+    'panel.settlementManagement': 'Settlement management',
+    'panel.settlementManagementDescription': 'Incoming USDT detection and auto-forwarding records.',
+    'panel.settlementWallets': 'Settlement wallets',
+    'panel.settlementWalletsDescription': 'Only site accounts can edit these addresses.',
+    'panel.walletHub': 'WalletHub',
+    'panel.walletHubDescription': 'Assigned receiving wallets, incoming transfers, and forwarding status.',
+    'placeholder.currentPassword': 'Current password',
+    'select.allSites': 'All sites',
+    'select.allStatuses': 'All statuses',
+    'select.selectSite': 'Select site',
+    'status.active': 'Active',
+    'status.cancelled': 'Cancelled',
+    'status.completed': 'Completed',
+    'status.confirmed': 'Confirmed',
+    'status.copied': 'Copied',
+    'status.creating': 'Creating...',
+    'status.detected': 'Detected',
+    'status.expired': 'Expired',
+    'status.failed': 'Failed',
+    'status.forwarded': 'Forwarded',
+    'status.forwarding': 'Forwarding',
+    'status.hiddenNetwork': 'Hidden',
+    'status.inProgress': 'In progress',
+    'status.inactive': 'Inactive',
+    'status.manualRequired': 'Manual required',
+    'status.matched': 'Matched',
+    'status.noIncomingUsdt': 'No incoming USDT',
+    'status.pending': 'Pending',
+    'success.existingSessionReused': 'Existing session reused.',
+    'success.sessionCreated': 'Session created.',
+    'success.walletAddressesSaved': 'Wallet addresses saved.',
+    'title.partnerWalletPortal': 'Partner Wallet Portal',
+    'title.publicPaymentLink': 'X-Trader payment link',
+    'title.xtraderPartnerOperations': 'X-Trader Partner Operations',
+  },
+  ko: {
+    'action.balance': '잔액',
+    'action.continueToPayment': '결제로 계속',
+    'action.copyPrivateKey': '개인키 복사',
+    'action.createSession': '세션 생성',
+    'action.createSite': '사이트 생성',
+    'action.exportPrivateKey': '개인키 내보내기',
+    'action.loading': '불러오는 중',
+    'action.logout': '로그아웃',
+    'action.openPaymentPage': '결제 페이지 열기',
+    'action.random': '랜덤',
+    'action.randomAll': '전체 랜덤',
+    'action.refresh': '새로고침',
+    'action.revealKey': '키 보기',
+    'action.revealing': '표시 중',
+    'action.retry': '재시도',
+    'action.saveWallets': '지갑 저장',
+    'action.signIn': '로그인',
+    'aria.nextPage': '다음 페이지',
+    'aria.previousPage': '이전 페이지',
+    'auth.admin': '관리자',
+    'auth.password': '비밀번호',
+    'auth.site': '사이트',
+    'auth.username': '사용자명',
+    'empty.sessions': '세션이 없습니다.',
+    'empty.settlements': '정산 기록이 없습니다.',
+    'empty.walletAssignments': '지갑 할당이 없습니다.',
+    'error.balanceLookupFailed': '잔액 조회에 실패했습니다',
+    'error.failedToLoadData': '데이터를 불러오지 못했습니다',
+    'error.failedToRefreshSessions': '세션을 새로고침하지 못했습니다',
+    'error.failedToRefreshSettlements': '정산을 새로고침하지 못했습니다',
+    'error.failedToRefreshWallets': '지갑을 새로고침하지 못했습니다',
+    'error.loginFailed': '로그인에 실패했습니다',
+    'error.paymentLinkUnavailable': '결제 링크를 사용할 수 없습니다',
+    'error.privateKeyExportFailed': '개인키 내보내기에 실패했습니다',
+    'error.sessionCreationFailed': '세션 생성에 실패했습니다',
+    'error.sessionNotFound': '세션을 찾을 수 없습니다',
+    'error.settlementRetryFailed': '정산 재시도에 실패했습니다',
+    'error.siteCreationFailed': '사이트 생성에 실패했습니다',
+    'error.walletUpdateFailed': '지갑 업데이트에 실패했습니다',
+    'field.amount': '금액',
+    'field.buyer': '구매자',
+    'field.defaultNetwork': '기본 네트워크',
+    'field.destination': '목적지',
+    'field.email': '이메일',
+    'field.evmBscWallet': 'EVM/BSC 지갑',
+    'field.forwardTx': '전송 TX',
+    'field.forwarding': '포워딩',
+    'field.incomingTx': '입금 TX',
+    'field.index': '인덱스',
+    'field.initialPassword': '초기 비밀번호',
+    'field.krwAmount': 'KRW 금액',
+    'field.login': '로그인',
+    'field.loginId': '로그인 ID',
+    'field.network': '네트워크',
+    'field.order': '주문',
+    'field.orderReference': '주문 번호',
+    'field.partnerName': '파트너명',
+    'field.paymentLink': '결제 링크',
+    'field.randomize': '{label} 랜덤 생성',
+    'field.rows': '행 수',
+    'field.senderName': '입금자명',
+    'field.shopperIdentifier': '쇼퍼 식별자',
+    'field.site': '사이트',
+    'field.siteCode': '사이트 코드',
+    'field.status': '상태',
+    'field.tronWallet': 'TRON 지갑',
+    'field.txHash': 'TX 해시',
+    'field.usdtAmount': 'USDT 금액',
+    'field.walletAddressConfirm': '확인을 위해 지갑 주소를 붙여넣으세요',
+    'field.walletTools': '지갑 도구',
+    'language.label': '언어',
+    'metric.completed': '완료',
+    'metric.inProgress': '진행 중',
+    'metric.mySite': '내 사이트',
+    'metric.partners': '파트너',
+    'metric.sessions': '세션',
+    'metric.thisMonth': '이번 달',
+    'metric.today': '오늘',
+    'page.loadingPaymentLink': '결제 링크를 불러오는 중',
+    'page.loadingPaymentStatus': '결제 상태를 불러오는 중',
+    'page.operationsConsole': '운영 콘솔',
+    'page.partnerConsole': '파트너 콘솔',
+    'page.paymentLinkUnavailable': '결제 링크를 사용할 수 없습니다',
+    'page.paymentStatusUnavailable': '결제 상태를 사용할 수 없습니다',
+    'pagination.page': '{page} / {totalPages} 페이지',
+    'pagination.range': '{start}-{end} / {total}',
+    'panel.allSessions': '전체 세션',
+    'panel.createSession': '세션 생성',
+    'panel.createSessionDescription': '체크아웃 세션을 만들고 목적지 지갑을 할당합니다.',
+    'panel.mySessions': '내 세션',
+    'panel.myWalletHub': '내 WalletHub',
+    'panel.partnerSites': '파트너 사이트',
+    'panel.partnerSitesDescription': '계정을 생성하고 결제 링크를 복사하며 활성 상태를 관리합니다.',
+    'panel.paymentLink': '결제 링크',
+    'panel.sessionsDescription': '상태, 목적지 지갑, 결제 URL, 거래 증빙을 확인합니다.',
+    'panel.settlementManagement': '정산 관리',
+    'panel.settlementManagementDescription': 'USDT 입금 감지와 자동 포워딩 기록입니다.',
+    'panel.settlementWallets': '정산 지갑',
+    'panel.settlementWalletsDescription': '사이트 계정만 이 주소를 수정할 수 있습니다.',
+    'panel.walletHub': 'WalletHub',
+    'panel.walletHubDescription': '할당된 입금 지갑, 입금 내역, 포워딩 상태입니다.',
+    'placeholder.currentPassword': '현재 비밀번호',
+    'select.allSites': '전체 사이트',
+    'select.allStatuses': '전체 상태',
+    'select.selectSite': '사이트 선택',
+    'status.active': '활성',
+    'status.cancelled': '취소됨',
+    'status.completed': '완료',
+    'status.confirmed': '확인됨',
+    'status.copied': '복사됨',
+    'status.creating': '생성 중...',
+    'status.detected': '감지됨',
+    'status.expired': '만료됨',
+    'status.failed': '실패',
+    'status.forwarded': '전송 완료',
+    'status.forwarding': '전송 중',
+    'status.hiddenNetwork': '숨김',
+    'status.inProgress': '진행 중',
+    'status.inactive': '비활성',
+    'status.manualRequired': '수동 처리 필요',
+    'status.matched': '매칭됨',
+    'status.noIncomingUsdt': '입금된 USDT 없음',
+    'status.pending': '대기 중',
+    'success.existingSessionReused': '기존 세션을 재사용했습니다.',
+    'success.sessionCreated': '세션이 생성되었습니다.',
+    'success.walletAddressesSaved': '지갑 주소가 저장되었습니다.',
+    'title.partnerWalletPortal': '파트너 지갑 포털',
+    'title.publicPaymentLink': 'X-Trader 결제 링크',
+    'title.xtraderPartnerOperations': 'X-Trader 파트너 운영',
+  },
+} as const;
+
+export type TranslationKey = keyof typeof messages.en;
+
+type TranslationValues = Record<string, string | number>;
+
+type I18nContextValue = {
+  language: Language;
+  setLanguage: (language: Language) => void;
+  t: (key: TranslationKey, values?: TranslationValues) => string;
+};
+
+const I18nContext = createContext<I18nContextValue | null>(null);
+
+export function I18nProvider({ children }: { children: ReactNode }) {
+  const [language, setLanguageState] = useState<Language>(() => detectLanguage());
+
+  useEffect(() => {
+    document.documentElement.lang = language;
+    localStorage.setItem(LANGUAGE_STORAGE_KEY, language);
+  }, [language]);
+
+  const value = useMemo<I18nContextValue>(
+    () => ({
+      language,
+      setLanguage: setLanguageState,
+      t: (key, values) => interpolate(messages[language][key], values),
+    }),
+    [language],
+  );
+
+  return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
+}
+
+export function useI18n() {
+  const context = useContext(I18nContext);
+  if (!context) throw new Error('useI18n must be used within I18nProvider');
+  return context;
+}
+
+export function formatLocalizedAmount(value: number, language: Language) {
+  return new Intl.NumberFormat(language === 'ko' ? 'ko-KR' : 'en-US', {
+    maximumFractionDigits: 6,
+  }).format(value);
+}
+
+function detectLanguage(): Language {
+  const stored = localStorage.getItem(LANGUAGE_STORAGE_KEY);
+  if (stored === 'en' || stored === 'ko') return stored;
+  const browserLanguages = navigator.languages?.length
+    ? navigator.languages
+    : [navigator.language];
+  return browserLanguages.some((language) => language.toLowerCase().startsWith('ko'))
+    ? 'ko'
+    : 'en';
+}
+
+function interpolate(message: string, values: TranslationValues = {}) {
+  return message.replace(/\{(\w+)\}/g, (_, key: string) => String(values[key] ?? ''));
+}
